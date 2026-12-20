@@ -17,6 +17,7 @@ venv/
 *.bin
 *.safetensors
 results_*/
+results/tmp_folds/
 best_essay_model/
 
 # OS & LaTeX build artifacts
