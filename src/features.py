@@ -117,12 +117,20 @@ def extract_core_19_for_corpus(
     Intended for execution in Colab or an NLP environment with spacy, stanza, textstat,
     and language_tool_python installed.
     """
+    import importlib
     import numpy as np
     import spacy
     import stanza
     import textstat
 
-    nlp_spacy = spacy.load(spacy_model)
+    try:
+        nlp_spacy = spacy.load(spacy_model)
+    except OSError:
+        from spacy.cli import download as spacy_download
+
+        spacy_download(spacy_model)
+        importlib.invalidate_caches()
+        nlp_spacy = spacy.load(spacy_model)
     nlp_stanza = stanza.Pipeline("ru", processors="tokenize,pos,lemma,depparse", verbose=False)
 
     lt_tool = None
