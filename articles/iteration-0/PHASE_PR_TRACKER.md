@@ -24,7 +24,7 @@ The cleaned `iteration-0` experiments support two complementary article angles:
 | **PR #2 (Phase 2)** | `bugfix/iter0-phase2-features-baselines` | `bugfix/iteration-0-thesis-fixed` | Re-align 19 & 24 features to cleaned cohort (document `smog` floor effect), fix Dummy baselines, add Length-only + `Feature-24 + Length` ablation, add `TF-IDF (word+char) + Ridge/CORAL`, complete symmetric 19 vs. 24 matrix (`Ridge`, `LogReg CE`, `Feature-CORAL`, `Feature-CORN` linear & MLP), add `LightGBM` tabular baseline + one-click Colab runner | **MERGED** |
 | **PR #3 (Phase 3)** | `bugfix/iter0-phase3-deep-models` | `bugfix/iteration-0-thesis-fixed` | Refactor `05_deep_models/` (`XLM-R` × 4 heads: MSE, CE, CORAL, CORN) to strict nested inner-dev early stopping + outer-test OOF saving + verified `coral_bias` checkpoint reload + expected-rank vs. 0.5-threshold ablation; add `DeepPavlov/rubert-base-cased` (× 4 heads) on identical folds; report 512-token truncation stats + fold-level Colab resume | **MERGED** |
 | **PR #4 (Phase 4)** | `bugfix/iter0-phase4-hybrid-fusion` | `bugfix/iteration-0-thesis-fixed` | Fix Early Fusion (`CoralLoss()` batch-mean + matched LR & `Dropout(0.1)`, scaler fit on inner-train only, fold resume); fix Late Fusion (zero re-training on saved `oof_dev` & `oof` preds, tune $\alpha$ strictly on inner-dev + paired/cluster bootstrap vs standalone Deep) | **MERGED** |
-| **PR #5 (Phase 5)** | `bugfix/iter0-phase5-eval-plots` | `bugfix/iteration-0-thesis-fixed` | Master `07_visualizations/evaluate_and_plot_all.ipynb`: auto-generate all LaTeX tables (`mean ± std` + bootstrap $p$-values), Fig 1 (class + token length dist), Fig 2 (CORAL thresholds + CORN weights), Fig 3 (verified 8×8 & 3-band coarse CMs with `assert_cm_matches_metrics`), Fig 4 (leaderboard with error bars), and anonymized severe-error audit | PENDING |
+| **PR #5 (Phase 5)** | `bugfix/iter0-phase5-eval-plots` | `bugfix/iteration-0-thesis-fixed` | Master `src/reporting.py` + `07_visualizations/evaluate_and_plot_all.ipynb` + `notebooks/run_all_iteration0_colab.ipynb`: auto-generate all 5 LaTeX tables (`mean ± std` + 10k cluster bootstrap $p$-values), all 5 publication figures (class+token dist, CORAL thresholds+CORN weights, verified 8×8 & 3-band CMs with `assert_cm_matches_metrics`, leaderboard with error bars, 5-fold learning curves), anonymized severe-error audit, and PII-free Colab export zip | **MERGED** |
 | **PR #6 (Phase 6)** | `bugfix/iter0-phase6-article-rewrite` | `bugfix/iteration-0-thesis-fixed` | Rewrite `articles/iteration-0/main.tex` in ACL/BEA two-column style + verified `references.bib`, embed Phase 5 tables & figures, remove all fabricated rows/claims/placeholders, add Limitations & Ethics/Privacy statements, verify clean compilation | PENDING |
 
 ---
@@ -53,9 +53,9 @@ The cleaned `iteration-0` experiments support two complementary article angles:
 - [x] Late Fusion (`src/fusion.py` + `late_fusion_coral_corn.ipynb` + `run_all_phase4_colab.ipynb`) uses saved `oof_dev` & `oof` predictions of standalone Phase 2/3 models, tunes $\alpha$ strictly on `inner_dev` (with continuous-MAE tie-breaking), and computes paired & student-cluster bootstrap $p$-values; execution pending Colab run.
 
 ### PR #5 (`bugfix/iter0-phase5-eval-plots`)
-- [ ] Zero hardcoded metrics; every table and chart generated directly from `results/oof/*.csv`.
-- [ ] All confusion matrices pass `assert_cm_matches_metrics()`.
-- [ ] Paired bootstrap & student-cluster bootstrap $p$-values exported.
+- [x] Zero hardcoded metrics across all visualization notebooks; every LaTeX table (`tab_dataset`, `tab_feature_baselines`, `tab_deep_and_fusion`, `tab_granularity`, `tab_significance`) and publication figure (`fig1`–`fig5`) generated directly from `results/metrics/*.json` & `results/oof/*.csv` via `src/reporting.py`.
+- [x] Every loaded & plotted confusion matrix enforces `assert_cm_matches_metrics()`.
+- [x] Paired essay-level & student-cluster bootstrap (10,000 resamples) suite implemented + master one-click Colab runner (`notebooks/run_all_iteration0_colab.ipynb`) ready to execute Phases 2 → 5 and zip PII-free outputs.
 
 ### PR #6 (`bugfix/iter0-phase6-article-rewrite`)
 - [ ] Clean ACL/BEA two-column `main.tex` + verified `references.bib` (zero hallucinated venues/authors).
