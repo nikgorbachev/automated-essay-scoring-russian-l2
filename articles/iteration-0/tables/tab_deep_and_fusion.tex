@@ -1,0 +1,30 @@
+\begin{table*}[t]
+\centering
+\small
+\begin{tabular}{lcccccc}
+\toprule
+\textbf{Model} & \textbf{QWK} $\uparrow$ & \textbf{MAE} $\downarrow$ & \textbf{RMSE} $\downarrow$ & \textbf{Acc} & \textbf{Coarse Acc} & \textbf{Exam QWK} \\
+\midrule
+XLM-R + Linear (MSE) & 0.804 $\pm$ 0.025 & 0.592 $\pm$ 0.057 & 0.871 & 0.488 & 78.5\% & 0.832 \\
+XLM-R + Softmax (CE) & 0.809 $\pm$ 0.018 & \textbf{0.547 $\pm$ 0.057} & 0.839 & 0.526 & 81.7\% & 0.832 \\
+XLM-R + CORN & 0.767 $\pm$ 0.026 & 0.568 $\pm$ 0.042 & 0.849 & 0.502 & 80.5\% & 0.783 \\
+XLM-R + CORAL & 0.808 $\pm$ 0.012 & 0.606 $\pm$ 0.031 & 0.883 & 0.475 & 78.2\% & 0.825 \\
+\midrule
+ruBERT + Linear (MSE) & 0.810 $\pm$ 0.016 & 0.558 $\pm$ 0.015 & 0.833 & 0.506 & 80.7\% & 0.832 \\
+ruBERT + Softmax (CE) & 0.801 $\pm$ 0.021 & 0.549 $\pm$ 0.021 & 0.836 & 0.519 & 81.0\% & 0.827 \\
+ruBERT + CORN & 0.773 $\pm$ 0.027 & 0.572 $\pm$ 0.040 & 0.835 & 0.488 & 81.0\% & 0.790 \\
+ruBERT + CORAL & 0.801 $\pm$ 0.008 & 0.583 $\pm$ 0.028 & 0.856 & 0.484 & 78.8\% & 0.831 \\
+\midrule
+Early Fusion (XLM-R + 24 + CORAL) & 0.806 $\pm$ 0.031 & 0.586 $\pm$ 0.089 & 0.867 & 0.495 & 79.3\% & 0.821 \\
+Early Fusion (ruBERT + 24 + CORAL) & 0.807 $\pm$ 0.013 & 0.581 $\pm$ 0.016 & 0.845 & 0.479 & 79.9\% & 0.839 \\
+Late Fusion (XLM-R CORAL + Feat-CORN) & 0.808 $\pm$ 0.012 & 0.601 $\pm$ 0.031 & 0.878 & 0.480 & 78.4\% & 0.828 \\
+Late Fusion (XLM-R CORAL + LGBM-Ord) & 0.809 $\pm$ 0.012 & 0.584 $\pm$ 0.042 & 0.861 & 0.491 & 78.6\% & 0.829 \\
+Late Fusion (ruBERT CORAL + Feat-CORN) & 0.804 $\pm$ 0.011 & 0.574 $\pm$ 0.027 & 0.845 & 0.489 & 79.2\% & 0.834 \\
+Late Fusion (ruBERT CORAL + LGBM-Ord) & 0.807 $\pm$ 0.012 & 0.564 $\pm$ 0.021 & 0.835 & 0.495 & 79.8\% & 0.836 \\
+Late Fusion (XLM-R + ruBERT CORAL) & \textbf{0.813 $\pm$ 0.006} & 0.574 $\pm$ 0.032 & 0.848 & 0.494 & 78.9\% & 0.836 \\
+Late Fusion (Auto Best Deep + Feat) & 0.808 $\pm$ 0.017 & 0.559 $\pm$ 0.017 & 0.837 & 0.507 & 80.1\% & 0.833 \\
+\bottomrule
+\end{tabular}
+\caption{Fine-tuned Transformers (multilingual XLM-RoBERTa-base vs. Russian monolingual DeepPavlov/rubert-base-cased) and unconfounded Hybrid Fusion across leak-free 5-fold nested group CV.}
+\label{tab:deep_and_fusion}
+\end{table*}

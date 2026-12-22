@@ -1,0 +1,42 @@
+\begin{table*}[t]
+\centering
+\small
+\begin{tabular}{lccccc}
+\toprule
+\textbf{Model} & \textbf{QWK} $\uparrow$ & \textbf{MAE} $\downarrow$ & \textbf{RMSE} $\downarrow$ & \textbf{Coarse Acc} & \textbf{Exam QWK} \\
+\midrule
+Dummy Mode & 0.000 $\pm$ 0.000 & 1.177 $\pm$ 0.017 & 1.583 & 63.6\% & 0.000 \\
+Dummy Mean & 0.000 $\pm$ 0.000 & 1.111 $\pm$ 0.007 & 1.427 & 63.6\% & 0.000 \\
+Dummy Median & 0.000 $\pm$ 0.000 & 1.111 $\pm$ 0.007 & 1.427 & 63.6\% & 0.000 \\
+\midrule
+Length-Only (Ridge) & 0.563 $\pm$ 0.035 & 0.807 $\pm$ 0.033 & 1.113 & 72.2\% & 0.586 \\
+TF-IDF Word+Char (Ridge) & 0.749 $\pm$ 0.019 & \textbf{0.598 $\pm$ 0.011} & 0.880 & 78.3\% & 0.771 \\
+TF-IDF Word+Char (CORAL) & 0.674 $\pm$ 0.033 & 0.651 $\pm$ 0.019 & 0.950 & 77.3\% & 0.685 \\
+\midrule
+Feature-19 Ridge (MSE) & 0.744 $\pm$ 0.023 & 0.658 $\pm$ 0.046 & 0.921 & 76.6\% & 0.767 \\
+Feature-19 LogReg (CE) & 0.707 $\pm$ 0.020 & 0.708 $\pm$ 0.013 & 1.021 & 74.5\% & 0.744 \\
+Feature-19 CORAL (Linear) & 0.745 $\pm$ 0.026 & 0.672 $\pm$ 0.061 & 0.929 & 76.5\% & 0.773 \\
+Feature-19 CORAL (MLP) & 0.748 $\pm$ 0.031 & 0.658 $\pm$ 0.041 & 0.918 & 76.5\% & 0.762 \\
+Feature-19 CORN (Linear) & 0.740 $\pm$ 0.031 & 0.665 $\pm$ 0.045 & 0.935 & 76.3\% & 0.761 \\
+Feature-19 CORN (MLP) & 0.719 $\pm$ 0.043 & 0.674 $\pm$ 0.061 & 0.958 & 75.7\% & 0.767 \\
+\midrule
+Feature-24 Ridge (MSE) & 0.755 $\pm$ 0.015 & 0.627 $\pm$ 0.028 & 0.895 & 75.9\% & 0.787 \\
+Feature-24 LogReg (CE) & 0.723 $\pm$ 0.032 & 0.687 $\pm$ 0.040 & 0.998 & 74.2\% & 0.789 \\
+Feature-24 CORAL (Linear) & 0.753 $\pm$ 0.025 & 0.652 $\pm$ 0.040 & 0.914 & 76.5\% & 0.792 \\
+Feature-24 CORAL (MLP) & 0.746 $\pm$ 0.016 & 0.654 $\pm$ 0.019 & 0.923 & 75.8\% & 0.803 \\
+Feature-24 CORN (Linear) & 0.746 $\pm$ 0.042 & 0.653 $\pm$ 0.060 & 0.921 & 75.7\% & 0.785 \\
+Feature-24 CORN (MLP) & 0.723 $\pm$ 0.037 & 0.673 $\pm$ 0.036 & 0.959 & 75.5\% & 0.774 \\
+LightGBM Regressor (24) & 0.731 $\pm$ 0.033 & 0.668 $\pm$ 0.040 & 0.935 & 75.5\% & 0.788 \\
+LightGBM Ordinal (24) & 0.722 $\pm$ 0.045 & 0.634 $\pm$ 0.045 & 0.914 & 76.6\% & 0.763 \\
+\midrule
+Feature-24+Len Ridge & \textbf{0.772 $\pm$ 0.014} & 0.598 $\pm$ 0.042 & 0.866 & 78.0\% & 0.801 \\
+Feature-24+Len LogReg (CE) & 0.734 $\pm$ 0.044 & 0.677 $\pm$ 0.042 & 0.992 & 75.5\% & 0.818 \\
+Feature-24+Len CORAL (Linear) & 0.761 $\pm$ 0.027 & 0.632 $\pm$ 0.038 & 0.900 & 77.2\% & 0.798 \\
+Feature-24+Len CORN (Linear) & 0.767 $\pm$ 0.031 & 0.617 $\pm$ 0.048 & 0.893 & 78.5\% & 0.806 \\
+LightGBM Reg (24+Len) & 0.752 $\pm$ 0.038 & 0.623 $\pm$ 0.045 & 0.900 & 77.0\% & 0.793 \\
+LightGBM Ordinal (24+Len) & 0.721 $\pm$ 0.059 & 0.635 $\pm$ 0.069 & 0.919 & 76.8\% & 0.762 \\
+\bottomrule
+\end{tabular}
+\caption{Non-deep baselines, linguistic feature models (19 vs. 24 vs. 24+Length), TF-IDF, and LightGBM across leak-free 5-fold nested group CV (mean $\pm$ std).}
+\label{tab:feature_baselines}
+\end{table*}

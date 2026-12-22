@@ -1,0 +1,199 @@
+{
+  "n_rows": 1092,
+  "n_features": 24,
+  "near_constant_features": [],
+  "features": {
+    "sent_len_tokens_mean": {
+      "mean": 10.793,
+      "std": 3.6381,
+      "min": 1.0,
+      "max": 23.0,
+      "nan_count": 0,
+      "pearson_r_with_word_count": 0.4024
+    },
+    "sent_len_tokens_max": {
+      "mean": 21.1941,
+      "std": 8.0223,
+      "min": 2.0,
+      "max": 56.0,
+      "nan_count": 0,
+      "pearson_r_with_word_count": 0.5726
+    },
+    "token_len_chars_mean": {
+      "mean": 4.8328,
+      "std": 0.4746,
+      "min": 2.3333,
+      "max": 6.6418,
+      "nan_count": 0,
+      "pearson_r_with_word_count": 0.1659
+    },
+    "token_len_chars_max": {
+      "mean": 12.6658,
+      "std": 2.2769,
+      "min": 4.0,
+      "max": 22.0,
+      "nan_count": 0,
+      "pearson_r_with_word_count": 0.5098
+    },
+    "mattr": {
+      "mean": 0.8249,
+      "std": 0.064,
+      "min": 0.5476,
+      "max": 1.0,
+      "nan_count": 0,
+      "pearson_r_with_word_count": 0.0715
+    },
+    "lexical_density": {
+      "mean": 0.5657,
+      "std": 0.0713,
+      "min": 0.2857,
+      "max": 1.25,
+      "nan_count": 0,
+      "pearson_r_with_word_count": -0.0478
+    },
+    "noun_ratio": {
+      "mean": 0.1856,
+      "std": 0.0501,
+      "min": 0.0,
+      "max": 0.4545,
+      "nan_count": 0,
+      "pearson_r_with_word_count": -0.0609
+    },
+    "verb_ratio": {
+      "mean": 0.1293,
+      "std": 0.0333,
+      "min": 0.0,
+      "max": 0.3333,
+      "nan_count": 0,
+      "pearson_r_with_word_count": -0.0215
+    },
+    "adj_ratio": {
+      "mean": 0.0683,
+      "std": 0.0317,
+      "min": 0.0,
+      "max": 0.3333,
+      "nan_count": 0,
+      "pearson_r_with_word_count": 0.0761
+    },
+    "pron_ratio": {
+      "mean": 0.1054,
+      "std": 0.0421,
+      "min": 0.0,
+      "max": 0.3333,
+      "nan_count": 0,
+      "pearson_r_with_word_count": -0.0697
+    },
+    "function_word_ratio": {
+      "mean": 0.3189,
+      "std": 0.0577,
+      "min": 0.0,
+      "max": 0.5,
+      "nan_count": 0,
+      "pearson_r_with_word_count": 0.1764
+    },
+    "clauses_per_sentence": {
+      "mean": 1.4905,
+      "std": 0.5764,
+      "min": 0.0,
+      "max": 5.0,
+      "nan_count": 0,
+      "pearson_r_with_word_count": 0.3102
+    },
+    "avg_tree_depth": {
+      "mean": 4.3365,
+      "std": 0.8544,
+      "min": 2.0,
+      "max": 7.75,
+      "nan_count": 0,
+      "pearson_r_with_word_count": 0.3752
+    },
+    "ari": {
+      "mean": 7.9278,
+      "std": 3.26,
+      "min": -7.37,
+      "max": 18.4279,
+      "nan_count": 0,
+      "pearson_r_with_word_count": 0.3133
+    },
+    "fres": {
+      "mean": 110.8023,
+      "std": 3.5226,
+      "min": 99.7358,
+      "max": 119.19,
+      "nan_count": 0,
+      "pearson_r_with_word_count": -0.381
+    },
+    "smog": {
+      "mean": 3.1687,
+      "std": 0.2785,
+      "min": 3.1291,
+      "max": 6.869,
+      "nan_count": 0,
+      "pearson_r_with_word_count": -0.0105
+    },
+    "cli": {
+      "mean": 9.4557,
+      "std": 3.3196,
+      "min": -12.1333,
+      "max": 20.2217,
+      "nan_count": 0,
+      "pearson_r_with_word_count": 0.2831
+    },
+    "sp_rate": {
+      "mean": 8.325,
+      "std": 5.8629,
+      "min": 0.0,
+      "max": 44.9275,
+      "nan_count": 0,
+      "pearson_r_with_word_count": -0.3019
+    },
+    "gr_rate": {
+      "mean": 1.4069,
+      "std": 1.2734,
+      "min": 0.0,
+      "max": 12.5,
+      "nan_count": 0,
+      "pearson_r_with_word_count": -0.1131
+    },
+    "ratio_a1": {
+      "mean": 0.6289,
+      "std": 0.0978,
+      "min": 0.2857,
+      "max": 1.0,
+      "nan_count": 0,
+      "pearson_r_with_word_count": -0.0869
+    },
+    "ratio_a2": {
+      "mean": 0.0607,
+      "std": 0.0405,
+      "min": 0.0,
+      "max": 0.3846,
+      "nan_count": 0,
+      "pearson_r_with_word_count": 0.1928
+    },
+    "ratio_b1": {
+      "mean": 0.0404,
+      "std": 0.0351,
+      "min": 0.0,
+      "max": 0.25,
+      "nan_count": 0,
+      "pearson_r_with_word_count": 0.219
+    },
+    "ratio_b2": {
+      "mean": 0.0312,
+      "std": 0.0329,
+      "min": 0.0,
+      "max": 0.1839,
+      "nan_count": 0,
+      "pearson_r_with_word_count": 0.2442
+    },
+    "ratio_c1": {
+      "mean": 0.013,
+      "std": 0.0162,
+      "min": 0.0,
+      "max": 0.0938,
+      "nan_count": 0,
+      "pearson_r_with_word_count": 0.1497
+    }
+  }
+}

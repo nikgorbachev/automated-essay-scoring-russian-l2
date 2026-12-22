@@ -1,0 +1,642 @@
+[
+  {
+    "comparison": "RQ2: XLM-R CORAL vs. Cross-Entropy",
+    "model_a": "xlmr_coral",
+    "model_b": "xlmr_ce",
+    "n_essays": 1092,
+    "n_students": 238,
+    "qwk_essay_bootstrap": {
+      "metric": "qwk",
+      "score_a": 0.807376,
+      "score_b": 0.808582,
+      "delta_a_minus_b": -0.001206,
+      "ci95_low": -0.017042,
+      "ci95_high": 0.014869,
+      "p_value_two_sided": 0.8962,
+      "n_boot": 10000,
+      "clustered": false
+    },
+    "qwk_student_cluster_bootstrap": {
+      "metric": "qwk",
+      "score_a": 0.807376,
+      "score_b": 0.808582,
+      "delta_a_minus_b": -0.001206,
+      "ci95_low": -0.020558,
+      "ci95_high": 0.018046,
+      "p_value_two_sided": 0.8986,
+      "n_boot": 10000,
+      "clustered": true
+    },
+    "mae_student_cluster_bootstrap": {
+      "metric": "mae",
+      "score_a": 0.606227,
+      "score_b": 0.546703,
+      "delta_a_minus_b": 0.059524,
+      "ci95_low": 0.016268,
+      "ci95_high": 0.103604,
+      "p_value_two_sided": 0.0088,
+      "n_boot": 10000,
+      "clustered": true
+    }
+  },
+  {
+    "comparison": "RQ2: XLM-R CORAL vs. MSE",
+    "model_a": "xlmr_coral",
+    "model_b": "xlmr_mse",
+    "n_essays": 1092,
+    "n_students": 238,
+    "qwk_essay_bootstrap": {
+      "metric": "qwk",
+      "score_a": 0.807376,
+      "score_b": 0.804536,
+      "delta_a_minus_b": 0.00284,
+      "ci95_low": -0.010363,
+      "ci95_high": 0.016281,
+      "p_value_two_sided": 0.6802,
+      "n_boot": 10000,
+      "clustered": false
+    },
+    "qwk_student_cluster_bootstrap": {
+      "metric": "qwk",
+      "score_a": 0.807376,
+      "score_b": 0.804536,
+      "delta_a_minus_b": 0.00284,
+      "ci95_low": -0.013078,
+      "ci95_high": 0.017901,
+      "p_value_two_sided": 0.7208,
+      "n_boot": 10000,
+      "clustered": true
+    },
+    "mae_student_cluster_bootstrap": {
+      "metric": "mae",
+      "score_a": 0.606227,
+      "score_b": 0.591575,
+      "delta_a_minus_b": 0.014652,
+      "ci95_low": -0.02354,
+      "ci95_high": 0.052246,
+      "p_value_two_sided": 0.4664,
+      "n_boot": 10000,
+      "clustered": true
+    }
+  },
+  {
+    "comparison": "RQ2: XLM-R CORAL vs. CORN",
+    "model_a": "xlmr_coral",
+    "model_b": "xlmr_corn",
+    "n_essays": 1092,
+    "n_students": 238,
+    "qwk_essay_bootstrap": {
+      "metric": "qwk",
+      "score_a": 0.807376,
+      "score_b": 0.766959,
+      "delta_a_minus_b": 0.040417,
+      "ci95_low": 0.023302,
+      "ci95_high": 0.058021,
+      "p_value_two_sided": 0.0,
+      "n_boot": 10000,
+      "clustered": false
+    },
+    "qwk_student_cluster_bootstrap": {
+      "metric": "qwk",
+      "score_a": 0.807376,
+      "score_b": 0.766959,
+      "delta_a_minus_b": 0.040417,
+      "ci95_low": 0.017287,
+      "ci95_high": 0.062963,
+      "p_value_two_sided": 0.0008,
+      "n_boot": 10000,
+      "clustered": true
+    },
+    "mae_student_cluster_bootstrap": {
+      "metric": "mae",
+      "score_a": 0.606227,
+      "score_b": 0.567766,
+      "delta_a_minus_b": 0.038462,
+      "ci95_low": -0.014479,
+      "ci95_high": 0.09034,
+      "p_value_two_sided": 0.1522,
+      "n_boot": 10000,
+      "clustered": true
+    }
+  },
+  {
+    "comparison": "RQ2: ruBERT CORAL vs. Cross-Entropy",
+    "model_a": "rubert_coral",
+    "model_b": "rubert_ce",
+    "n_essays": 1092,
+    "n_students": 238,
+    "qwk_essay_bootstrap": {
+      "metric": "qwk",
+      "score_a": 0.800311,
+      "score_b": 0.801932,
+      "delta_a_minus_b": -0.00162,
+      "ci95_low": -0.01777,
+      "ci95_high": 0.014966,
+      "p_value_two_sided": 0.8448,
+      "n_boot": 10000,
+      "clustered": false
+    },
+    "qwk_student_cluster_bootstrap": {
+      "metric": "qwk",
+      "score_a": 0.800311,
+      "score_b": 0.801932,
+      "delta_a_minus_b": -0.00162,
+      "ci95_low": -0.020838,
+      "ci95_high": 0.016275,
+      "p_value_two_sided": 0.848,
+      "n_boot": 10000,
+      "clustered": true
+    },
+    "mae_student_cluster_bootstrap": {
+      "metric": "mae",
+      "score_a": 0.583333,
+      "score_b": 0.549451,
+      "delta_a_minus_b": 0.033883,
+      "ci95_low": -0.003759,
+      "ci95_high": 0.071942,
+      "p_value_two_sided": 0.0792,
+      "n_boot": 10000,
+      "clustered": true
+    }
+  },
+  {
+    "comparison": "RQ2: ruBERT CORAL vs. MSE",
+    "model_a": "rubert_coral",
+    "model_b": "rubert_mse",
+    "n_essays": 1092,
+    "n_students": 238,
+    "qwk_essay_bootstrap": {
+      "metric": "qwk",
+      "score_a": 0.800311,
+      "score_b": 0.810348,
+      "delta_a_minus_b": -0.010037,
+      "ci95_low": -0.023145,
+      "ci95_high": 0.002677,
+      "p_value_two_sided": 0.114,
+      "n_boot": 10000,
+      "clustered": false
+    },
+    "qwk_student_cluster_bootstrap": {
+      "metric": "qwk",
+      "score_a": 0.800311,
+      "score_b": 0.810348,
+      "delta_a_minus_b": -0.010037,
+      "ci95_low": -0.025659,
+      "ci95_high": 0.005019,
+      "p_value_two_sided": 0.182,
+      "n_boot": 10000,
+      "clustered": true
+    },
+    "mae_student_cluster_bootstrap": {
+      "metric": "mae",
+      "score_a": 0.583333,
+      "score_b": 0.557692,
+      "delta_a_minus_b": 0.025641,
+      "ci95_low": -0.00551,
+      "ci95_high": 0.05698,
+      "p_value_two_sided": 0.1178,
+      "n_boot": 10000,
+      "clustered": true
+    }
+  },
+  {
+    "comparison": "RQ2: ruBERT CORAL vs. CORN",
+    "model_a": "rubert_coral",
+    "model_b": "rubert_corn",
+    "n_essays": 1092,
+    "n_students": 238,
+    "qwk_essay_bootstrap": {
+      "metric": "qwk",
+      "score_a": 0.800311,
+      "score_b": 0.773423,
+      "delta_a_minus_b": 0.026888,
+      "ci95_low": 0.009576,
+      "ci95_high": 0.043859,
+      "p_value_two_sided": 0.0016,
+      "n_boot": 10000,
+      "clustered": false
+    },
+    "qwk_student_cluster_bootstrap": {
+      "metric": "qwk",
+      "score_a": 0.800311,
+      "score_b": 0.773423,
+      "delta_a_minus_b": 0.026888,
+      "ci95_low": 0.004537,
+      "ci95_high": 0.048766,
+      "p_value_two_sided": 0.0158,
+      "n_boot": 10000,
+      "clustered": true
+    },
+    "mae_student_cluster_bootstrap": {
+      "metric": "mae",
+      "score_a": 0.583333,
+      "score_b": 0.572344,
+      "delta_a_minus_b": 0.010989,
+      "ci95_low": -0.035614,
+      "ci95_high": 0.057385,
+      "p_value_two_sided": 0.6566,
+      "n_boot": 10000,
+      "clustered": true
+    }
+  },
+  {
+    "comparison": "Backbone: ruBERT CORAL vs. XLM-R CORAL",
+    "model_a": "rubert_coral",
+    "model_b": "xlmr_coral",
+    "n_essays": 1092,
+    "n_students": 238,
+    "qwk_essay_bootstrap": {
+      "metric": "qwk",
+      "score_a": 0.800311,
+      "score_b": 0.807376,
+      "delta_a_minus_b": -0.007065,
+      "ci95_low": -0.022125,
+      "ci95_high": 0.00783,
+      "p_value_two_sided": 0.3468,
+      "n_boot": 10000,
+      "clustered": false
+    },
+    "qwk_student_cluster_bootstrap": {
+      "metric": "qwk",
+      "score_a": 0.800311,
+      "score_b": 0.807376,
+      "delta_a_minus_b": -0.007065,
+      "ci95_low": -0.024202,
+      "ci95_high": 0.009776,
+      "p_value_two_sided": 0.415,
+      "n_boot": 10000,
+      "clustered": true
+    },
+    "mae_student_cluster_bootstrap": {
+      "metric": "mae",
+      "score_a": 0.583333,
+      "score_b": 0.606227,
+      "delta_a_minus_b": -0.022894,
+      "ci95_low": -0.065238,
+      "ci95_high": 0.017746,
+      "p_value_two_sided": 0.2846,
+      "n_boot": 10000,
+      "clustered": true
+    }
+  },
+  {
+    "comparison": "RQ1: XLM-R CORAL vs. Feature-24 CORN",
+    "model_a": "xlmr_coral",
+    "model_b": "feat24_corn_linear",
+    "n_essays": 1092,
+    "n_students": 238,
+    "qwk_essay_bootstrap": {
+      "metric": "qwk",
+      "score_a": 0.807376,
+      "score_b": 0.747002,
+      "delta_a_minus_b": 0.060374,
+      "ci95_low": 0.039529,
+      "ci95_high": 0.081647,
+      "p_value_two_sided": 0.0,
+      "n_boot": 10000,
+      "clustered": false
+    },
+    "qwk_student_cluster_bootstrap": {
+      "metric": "qwk",
+      "score_a": 0.807376,
+      "score_b": 0.747002,
+      "delta_a_minus_b": 0.060374,
+      "ci95_low": 0.038403,
+      "ci95_high": 0.083014,
+      "p_value_two_sided": 0.0,
+      "n_boot": 10000,
+      "clustered": true
+    },
+    "mae_student_cluster_bootstrap": {
+      "metric": "mae",
+      "score_a": 0.606227,
+      "score_b": 0.65293,
+      "delta_a_minus_b": -0.046703,
+      "ci95_low": -0.101073,
+      "ci95_high": 0.009276,
+      "p_value_two_sided": 0.1016,
+      "n_boot": 10000,
+      "clustered": true
+    }
+  },
+  {
+    "comparison": "RQ1: XLM-R CORAL vs. LightGBM Ordinal",
+    "model_a": "xlmr_coral",
+    "model_b": "lgbm_ordinal_feat24",
+    "n_essays": 1092,
+    "n_students": 238,
+    "qwk_essay_bootstrap": {
+      "metric": "qwk",
+      "score_a": 0.807376,
+      "score_b": 0.7253,
+      "delta_a_minus_b": 0.082076,
+      "ci95_low": 0.057905,
+      "ci95_high": 0.106292,
+      "p_value_two_sided": 0.0,
+      "n_boot": 10000,
+      "clustered": false
+    },
+    "qwk_student_cluster_bootstrap": {
+      "metric": "qwk",
+      "score_a": 0.807376,
+      "score_b": 0.7253,
+      "delta_a_minus_b": 0.082076,
+      "ci95_low": 0.054391,
+      "ci95_high": 0.110394,
+      "p_value_two_sided": 0.0,
+      "n_boot": 10000,
+      "clustered": true
+    },
+    "mae_student_cluster_bootstrap": {
+      "metric": "mae",
+      "score_a": 0.606227,
+      "score_b": 0.6337,
+      "delta_a_minus_b": -0.027473,
+      "ci95_low": -0.085977,
+      "ci95_high": 0.02963,
+      "p_value_two_sided": 0.3556,
+      "n_boot": 10000,
+      "clustered": true
+    }
+  },
+  {
+    "comparison": "RQ1: XLM-R CORAL vs. TF-IDF Ridge",
+    "model_a": "xlmr_coral",
+    "model_b": "tfidf_word_char_ridge",
+    "n_essays": 1092,
+    "n_students": 238,
+    "qwk_essay_bootstrap": {
+      "metric": "qwk",
+      "score_a": 0.807376,
+      "score_b": 0.749353,
+      "delta_a_minus_b": 0.058023,
+      "ci95_low": 0.036152,
+      "ci95_high": 0.080095,
+      "p_value_two_sided": 0.0,
+      "n_boot": 10000,
+      "clustered": false
+    },
+    "qwk_student_cluster_bootstrap": {
+      "metric": "qwk",
+      "score_a": 0.807376,
+      "score_b": 0.749353,
+      "delta_a_minus_b": 0.058023,
+      "ci95_low": 0.028781,
+      "ci95_high": 0.087791,
+      "p_value_two_sided": 0.0004,
+      "n_boot": 10000,
+      "clustered": true
+    },
+    "mae_student_cluster_bootstrap": {
+      "metric": "mae",
+      "score_a": 0.606227,
+      "score_b": 0.597985,
+      "delta_a_minus_b": 0.008242,
+      "ci95_low": -0.053321,
+      "ci95_high": 0.067518,
+      "p_value_two_sided": 0.8144,
+      "n_boot": 10000,
+      "clustered": true
+    }
+  },
+  {
+    "comparison": "RQ2 (Tabular): Feature-24 CORAL vs. Ridge",
+    "model_a": "feat24_coral_linear",
+    "model_b": "feat24_ridge",
+    "n_essays": 1092,
+    "n_students": 238,
+    "qwk_essay_bootstrap": {
+      "metric": "qwk",
+      "score_a": 0.752949,
+      "score_b": 0.755037,
+      "delta_a_minus_b": -0.002089,
+      "ci95_low": -0.013263,
+      "ci95_high": 0.009237,
+      "p_value_two_sided": 0.7044,
+      "n_boot": 10000,
+      "clustered": false
+    },
+    "qwk_student_cluster_bootstrap": {
+      "metric": "qwk",
+      "score_a": 0.752949,
+      "score_b": 0.755037,
+      "delta_a_minus_b": -0.002089,
+      "ci95_low": -0.012684,
+      "ci95_high": 0.008454,
+      "p_value_two_sided": 0.7064,
+      "n_boot": 10000,
+      "clustered": true
+    },
+    "mae_student_cluster_bootstrap": {
+      "metric": "mae",
+      "score_a": 0.652015,
+      "score_b": 0.627289,
+      "delta_a_minus_b": 0.024725,
+      "ci95_low": 0.002742,
+      "ci95_high": 0.046679,
+      "p_value_two_sided": 0.0312,
+      "n_boot": 10000,
+      "clustered": true
+    }
+  },
+  {
+    "comparison": "Length Ablation: Feat-24+Len vs. Feat-24",
+    "model_a": "feat24_plus_len_ridge",
+    "model_b": "feat24_ridge",
+    "n_essays": 1092,
+    "n_students": 238,
+    "qwk_essay_bootstrap": {
+      "metric": "qwk",
+      "score_a": 0.771786,
+      "score_b": 0.755037,
+      "delta_a_minus_b": 0.016749,
+      "ci95_low": 0.00281,
+      "ci95_high": 0.030885,
+      "p_value_two_sided": 0.017,
+      "n_boot": 10000,
+      "clustered": false
+    },
+    "qwk_student_cluster_bootstrap": {
+      "metric": "qwk",
+      "score_a": 0.771786,
+      "score_b": 0.755037,
+      "delta_a_minus_b": 0.016749,
+      "ci95_low": 0.002454,
+      "ci95_high": 0.03127,
+      "p_value_two_sided": 0.02,
+      "n_boot": 10000,
+      "clustered": true
+    },
+    "mae_student_cluster_bootstrap": {
+      "metric": "mae",
+      "score_a": 0.597985,
+      "score_b": 0.627289,
+      "delta_a_minus_b": -0.029304,
+      "ci95_low": -0.053734,
+      "ci95_high": -0.004771,
+      "p_value_two_sided": 0.0226,
+      "n_boot": 10000,
+      "clustered": true
+    }
+  },
+  {
+    "comparison": "Linguistic Signal: Feat-24 vs. Length-Only",
+    "model_a": "feat24_ridge",
+    "model_b": "length_only_ridge",
+    "n_essays": 1092,
+    "n_students": 238,
+    "qwk_essay_bootstrap": {
+      "metric": "qwk",
+      "score_a": 0.755037,
+      "score_b": 0.563113,
+      "delta_a_minus_b": 0.191924,
+      "ci95_low": 0.156846,
+      "ci95_high": 0.228646,
+      "p_value_two_sided": 0.0,
+      "n_boot": 10000,
+      "clustered": false
+    },
+    "qwk_student_cluster_bootstrap": {
+      "metric": "qwk",
+      "score_a": 0.755037,
+      "score_b": 0.563113,
+      "delta_a_minus_b": 0.191924,
+      "ci95_low": 0.150228,
+      "ci95_high": 0.231743,
+      "p_value_two_sided": 0.0,
+      "n_boot": 10000,
+      "clustered": true
+    },
+    "mae_student_cluster_bootstrap": {
+      "metric": "mae",
+      "score_a": 0.627289,
+      "score_b": 0.806777,
+      "delta_a_minus_b": -0.179487,
+      "ci95_low": -0.238657,
+      "ci95_high": -0.119888,
+      "p_value_two_sided": 0.0,
+      "n_boot": 10000,
+      "clustered": true
+    }
+  },
+  {
+    "comparison": "RQ3: Early Fusion vs. XLM-R CORAL",
+    "model_a": "early_fusion_xlmr_coral",
+    "model_b": "xlmr_coral",
+    "n_essays": 1092,
+    "n_students": 238,
+    "qwk_essay_bootstrap": {
+      "metric": "qwk",
+      "score_a": 0.804704,
+      "score_b": 0.807376,
+      "delta_a_minus_b": -0.002672,
+      "ci95_low": -0.013931,
+      "ci95_high": 0.008246,
+      "p_value_two_sided": 0.6386,
+      "n_boot": 10000,
+      "clustered": false
+    },
+    "qwk_student_cluster_bootstrap": {
+      "metric": "qwk",
+      "score_a": 0.804704,
+      "score_b": 0.807376,
+      "delta_a_minus_b": -0.002672,
+      "ci95_low": -0.015097,
+      "ci95_high": 0.009178,
+      "p_value_two_sided": 0.6682,
+      "n_boot": 10000,
+      "clustered": true
+    },
+    "mae_student_cluster_bootstrap": {
+      "metric": "mae",
+      "score_a": 0.586081,
+      "score_b": 0.606227,
+      "delta_a_minus_b": -0.020147,
+      "ci95_low": -0.052351,
+      "ci95_high": 0.012313,
+      "p_value_two_sided": 0.2318,
+      "n_boot": 10000,
+      "clustered": true
+    }
+  },
+  {
+    "comparison": "RQ3: Late Fusion vs. XLM-R CORAL",
+    "model_a": "late_fusion_xlmr_coral__feat24_corn",
+    "model_b": "xlmr_coral",
+    "n_essays": 1092,
+    "n_students": 238,
+    "qwk_essay_bootstrap": {
+      "metric": "qwk",
+      "score_a": 0.807402,
+      "score_b": 0.807376,
+      "delta_a_minus_b": 2.6e-05,
+      "ci95_low": -0.001862,
+      "ci95_high": 0.001912,
+      "p_value_two_sided": 0.9714,
+      "n_boot": 10000,
+      "clustered": false
+    },
+    "qwk_student_cluster_bootstrap": {
+      "metric": "qwk",
+      "score_a": 0.807402,
+      "score_b": 0.807376,
+      "delta_a_minus_b": 2.6e-05,
+      "ci95_low": -0.001876,
+      "ci95_high": 0.00197,
+      "p_value_two_sided": 0.9564,
+      "n_boot": 10000,
+      "clustered": true
+    },
+    "mae_student_cluster_bootstrap": {
+      "metric": "mae",
+      "score_a": 0.600733,
+      "score_b": 0.606227,
+      "delta_a_minus_b": -0.005495,
+      "ci95_low": -0.012281,
+      "ci95_high": 0.000909,
+      "p_value_two_sided": 0.1236,
+      "n_boot": 10000,
+      "clustered": true
+    }
+  },
+  {
+    "comparison": "Ensemble: XLM-R+ruBERT vs. XLM-R CORAL",
+    "model_a": "late_fusion_xlmr_coral__rubert_coral",
+    "model_b": "xlmr_coral",
+    "n_essays": 1092,
+    "n_students": 238,
+    "qwk_essay_bootstrap": {
+      "metric": "qwk",
+      "score_a": 0.813234,
+      "score_b": 0.807376,
+      "delta_a_minus_b": 0.005858,
+      "ci95_low": -0.004163,
+      "ci95_high": 0.015772,
+      "p_value_two_sided": 0.2424,
+      "n_boot": 10000,
+      "clustered": false
+    },
+    "qwk_student_cluster_bootstrap": {
+      "metric": "qwk",
+      "score_a": 0.813234,
+      "score_b": 0.807376,
+      "delta_a_minus_b": 0.005858,
+      "ci95_low": -0.005849,
+      "ci95_high": 0.017949,
+      "p_value_two_sided": 0.3394,
+      "n_boot": 10000,
+      "clustered": true
+    },
+    "mae_student_cluster_bootstrap": {
+      "metric": "mae",
+      "score_a": 0.574176,
+      "score_b": 0.606227,
+      "delta_a_minus_b": -0.032051,
+      "ci95_low": -0.063129,
+      "ci95_high": -0.001862,
+      "p_value_two_sided": 0.0408,
+      "n_boot": 10000,
+      "clustered": true
+    }
+  }
+]
