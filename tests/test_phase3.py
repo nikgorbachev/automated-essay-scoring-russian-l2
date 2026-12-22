@@ -11,6 +11,8 @@ from pathlib import Path
 from src.deep_models import (
     DeepTrainConfig,
     VALID_HEADS,
+    compute_coral_prior_biases,
+    compute_corn_prior_biases,
     decode_head_outputs,
     default_lr_candidates,
     fold_cache_path,
@@ -45,6 +47,34 @@ class TestDeepModelsPurePython(unittest.TestCase):
 
         with self.assertRaises(ValueError):
             DeepTrainConfig(backbone="xlm-roberta-base", head="invalid_head")
+
+        # Calibrated CORAL / CORN configuration
+        cfg_cal_coral = DeepTrainConfig(backbone="xlm-roberta-base", head="coral", calibrated=True)
+        self.assertEqual(cfg_cal_coral.model_name, "xlmr_coral_cal")
+        self.assertEqual(cfg_cal_coral.head_weight_lr, 2e-4)
+        self.assertEqual(cfg_cal_coral.head_bias_lr, 5e-3)
+        self.assertTrue(cfg_cal_coral.init_prior_bias)
+        self.assertEqual(cfg_cal_coral.ordinal_decode_mode, "expected_rank")
+
+        cfg_cal_corn = DeepTrainConfig(backbone="DeepPavlov/rubert-base-cased", head="corn", calibrated=True)
+        self.assertEqual(cfg_cal_corn.model_name, "rubert_corn_cal")
+        self.assertEqual(cfg_cal_corn.ordinal_decode_mode, "threshold_0.5")
+
+    def test_empirical_log_odds_prior_biases_strictly_monotonic(self):
+        # Imbalanced distribution mimicking Middlebury ACTFL corpus
+        labels = [0] * 15 + [1] * 35 + [2] * 50 + [3] * 240 + [4] * 170 + [5] * 130 + [6] * 75 + [7] * 8
+        coral_priors = compute_coral_prior_biases(labels, num_classes=8)
+        self.assertEqual(len(coral_priors), 7)
+        # Strictly decreasing b_0 > b_1 > ... > b_6
+        for i in range(6):
+            self.assertGreater(coral_priors[i], coral_priors[i + 1])
+        self.assertGreater(coral_priors[0], 3.0)
+        self.assertLess(coral_priors[-1], -3.0)
+
+        corn_priors = compute_corn_prior_biases(labels, num_classes=8)
+        self.assertEqual(len(corn_priors), 7)
+        self.assertGreater(corn_priors[0], 3.0)
+        self.assertLess(corn_priors[-1], -1.5)
 
     def test_decode_all_four_heads(self):
         # 1. MSE: clip below 0 and above 7, round normal values
@@ -184,6 +214,26 @@ class TestDeepModelsPyTorch(unittest.TestCase):
             m2.head.coral_bias.zero_()
         with self.assertRaises(AssertionError):
             verify_state_dict_roundtrip(m2, saved)
+
+    def test_calibrated_prior_bias_init_and_differential_optimizer(self):
+        from src.deep_models import (
+            apply_prior_bias_init,
+            build_differential_optimizer,
+            build_ordinal_transformer,
+        )
+
+        labels = [0, 1, 2, 3, 3, 3, 4, 4, 5, 6, 7]
+        m = build_ordinal_transformer("mock", head="coral", num_classes=8, encoder_override=self._make_mock_encoder())
+        priors = apply_prior_bias_init(m, "coral", labels, num_classes=8)
+        self.assertIsNotNone(priors)
+        self.assertAlmostEqual(float(m.head.coral_bias[0].item()), priors[0], places=4)
+
+        opt = build_differential_optimizer(m, backbone_lr=1e-5, weight_decay=0.01, head_weight_lr=2e-4, head_bias_lr=5e-3)
+        lrs = {g["lr"]: g["weight_decay"] for g in opt.param_groups}
+        self.assertIn(1e-5, lrs)
+        self.assertIn(2e-4, lrs)
+        self.assertIn(5e-3, lrs)
+        self.assertEqual(lrs[5e-3], 0.0)  # zero weight decay on coral_bias!
 
 
 if __name__ == "__main__":

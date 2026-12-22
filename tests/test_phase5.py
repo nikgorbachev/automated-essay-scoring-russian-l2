@@ -114,6 +114,7 @@ class TestReportingPurePython(unittest.TestCase):
             "notebooks/07_visualizations/visuals_coral_corn.ipynb",
             "notebooks/07_visualizations/visuals_vocab_lists_features.ipynb",
             "notebooks/run_all_iteration0_colab.ipynb",
+            "notebooks/run_phase5_1_calibrated_coral_colab.ipynb",
         ]
         for p in nb_paths:
             nb = json.loads(Path(p).read_text(encoding="utf-8"))

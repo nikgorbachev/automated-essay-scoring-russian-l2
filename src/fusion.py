@@ -31,6 +31,8 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 from src.deep_models import (
     BACKBONE_ALIASES,
     _seed_everything,
+    apply_prior_bias_init,
+    build_differential_optimizer,
     decode_head_outputs,
     fold_cache_path,
     is_model_complete,
@@ -66,6 +68,10 @@ class EarlyFusionConfig:
     max_grad_norm: float = 1.0
     tune_lr: bool = False
     lr_candidates: Optional[Tuple[float, ...]] = None
+    calibrated: bool = False
+    head_weight_lr: Optional[float] = None
+    head_bias_lr: Optional[float] = None
+    init_prior_bias: Optional[bool] = None
     seed: int = 42
     n_splits: int = 5
     use_amp: bool = True
@@ -74,6 +80,16 @@ class EarlyFusionConfig:
     def __post_init__(self) -> None:
         if self.lr_candidates is None:
             self.lr_candidates = (1e-5, 2e-5) if self.tune_lr else (1e-5,)
+        if self.calibrated:
+            if self.head_weight_lr is None:
+                self.head_weight_lr = 2e-4
+            if self.head_bias_lr is None:
+                self.head_bias_lr = 5e-3
+            if self.init_prior_bias is None:
+                self.init_prior_bias = True
+        else:
+            if self.init_prior_bias is None:
+                self.init_prior_bias = False
 
     @property
     def model_name(self) -> str:
@@ -81,8 +97,9 @@ class EarlyFusionConfig:
             self.backbone,
             self.backbone.split("/")[-1].lower().replace("-", "_"),
         )
-        suffix = "_no_stubs" if self.exclude_stubs else ""
-        return f"early_fusion_{alias}_coral{suffix}"
+        cal_suf = "_cal" if self.calibrated else ""
+        stub_suf = "_no_stubs" if self.exclude_stubs else ""
+        return f"early_fusion_{alias}_coral{cal_suf}{stub_suf}"
 
     def to_dict(self) -> Dict[str, Any]:
         d = dataclasses.asdict(self)
@@ -323,6 +340,7 @@ def run_early_fusion_cv(
         tr_rows = [r for r in rows if r[role_col] == "inner_train"]
         dev_rows = [r for r in rows if r[role_col] == "inner_dev"]
         te_rows = [r for r in rows if r[role_col] == "test"]
+        tr_labels = [int(r["label"]) for r in tr_rows]
         dev_labels = [int(r["label"]) for r in dev_rows]
         te_labels = [int(r["label"]) for r in te_rows]
 
@@ -336,6 +354,7 @@ def run_early_fusion_cv(
         best_epoch = 0
         best_state: Optional[Dict[str, Any]] = None
         best_history: List[Dict[str, float]] = []
+        best_init_priors: Optional[List[float]] = None
 
         use_amp = bool(cfg.use_amp and device.type == "cuda")
 
@@ -347,7 +366,18 @@ def run_early_fusion_cv(
                 num_classes=cfg.num_classes,
                 dropout=cfg.dropout,
             ).to(device)
-            optimizer = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=cfg.weight_decay)
+            init_priors = (
+                apply_prior_bias_init(model, "coral", tr_labels, num_classes=cfg.num_classes)
+                if cfg.init_prior_bias
+                else None
+            )
+            optimizer = build_differential_optimizer(
+                model,
+                backbone_lr=lr,
+                weight_decay=cfg.weight_decay,
+                head_weight_lr=cfg.head_weight_lr,
+                head_bias_lr=cfg.head_bias_lr,
+            )
             total_steps = max(len(train_loader) * cfg.epochs, 1)
             warmup_steps = int(round(total_steps * cfg.warmup_ratio))
             scheduler = get_linear_schedule_with_warmup(optimizer, warmup_steps, total_steps)
@@ -415,6 +445,7 @@ def run_early_fusion_cv(
                 best_epoch = run_best_ep
                 best_state = run_best_state
                 best_history = hist
+                best_init_priors = init_priors
 
             del model, optimizer, scheduler
             if torch.cuda.is_available():
@@ -461,6 +492,8 @@ def run_early_fusion_cv(
             "learned_coral_biases": [round(b, 6) for b in coral_biases],
             "history": best_history,
         }
+        if best_init_priors is not None:
+            fold_meta["initial_prior_biases"] = [round(b, 6) for b in best_init_priors]
         print(f"  Fold {fold} (lr={best_lr:.0e}, ep={best_epoch}) | DevQWK={best_dev_qwk:.4f} | TestQWK={te_m['qwk']:.4f} | TestMAE={te_m['mae']:.4f}")
 
         cache_file.parent.mkdir(parents=True, exist_ok=True)
@@ -681,6 +714,11 @@ def run_standard_late_fusion_suite(
         ("rubert_coral", "feat24_corn_linear", "late_fusion_rubert_coral__feat24_corn"),
         ("rubert_coral", "lgbm_ordinal_feat24", "late_fusion_rubert_coral__lgbm_ordinal"),
         ("xlmr_coral", "rubert_coral", "late_fusion_xlmr_coral__rubert_coral"),
+        ("xlmr_coral_cal", "feat24_corn_linear", "late_fusion_xlmr_coral_cal__feat24_corn"),
+        ("xlmr_coral_cal", "lgbm_ordinal_feat24", "late_fusion_xlmr_coral_cal__lgbm_ordinal"),
+        ("rubert_coral_cal", "feat24_corn_linear", "late_fusion_rubert_coral_cal__feat24_corn"),
+        ("rubert_coral_cal", "lgbm_ordinal_feat24", "late_fusion_rubert_coral_cal__lgbm_ordinal"),
+        ("xlmr_coral_cal", "rubert_coral_cal", "late_fusion_xlmr_coral_cal__rubert_coral_cal"),
     ]
 
     summaries: Dict[str, Any] = {}
@@ -700,7 +738,10 @@ def run_standard_late_fusion_suite(
             print(f"  [SKIP] {fname}: missing saved OOF/dev files for {ma} or {mb}")
 
     # Auto-select best deep & best tabular strictly on inner_dev QWK (zero test leakage)
-    deep_cands = ["xlmr_mse", "xlmr_ce", "xlmr_coral", "xlmr_corn", "rubert_mse", "rubert_ce", "rubert_coral", "rubert_corn"]
+    deep_cands = [
+        "xlmr_mse", "xlmr_ce", "xlmr_coral", "xlmr_corn", "xlmr_coral_cal", "xlmr_corn_cal",
+        "rubert_mse", "rubert_ce", "rubert_coral", "rubert_corn", "rubert_coral_cal", "rubert_corn_cal",
+    ]
     feat_cands = [
         "feat24_ridge", "feat24_logreg_ce", "feat24_coral_linear", "feat24_coral_mlp",
         "feat24_corn_linear", "feat24_corn_mlp", "lgbm_reg_feat24", "lgbm_ordinal_feat24",
