@@ -61,39 +61,57 @@ MODEL_CATALOG: List[Tuple[str, str, str]] = [
     ("lgbm_ordinal_feat24_plus_len", "Feature-24 + Length Ablation", "LightGBM Ordinal (24+Len)"),
     ("xlmr_mse", "XLM-RoBERTa-base", "XLM-R + Linear (MSE)"),
     ("xlmr_ce", "XLM-RoBERTa-base", "XLM-R + Softmax (CE)"),
-    ("xlmr_corn", "XLM-RoBERTa-base", "XLM-R + CORN"),
-    ("xlmr_coral", "XLM-RoBERTa-base", "XLM-R + CORAL"),
+    ("xlmr_corn", "XLM-RoBERTa-base", "XLM-R + CORN (Naive)"),
+    ("xlmr_corn_cal", "XLM-RoBERTa-base", "XLM-R + CORN (Calibrated)"),
+    ("xlmr_coral", "XLM-RoBERTa-base", "XLM-R + CORAL (Naive)"),
+    ("xlmr_coral_cal", "XLM-RoBERTa-base", "XLM-R + CORAL (Calibrated)"),
     ("rubert_mse", "DeepPavlov/rubert-base-cased", "ruBERT + Linear (MSE)"),
     ("rubert_ce", "DeepPavlov/rubert-base-cased", "ruBERT + Softmax (CE)"),
-    ("rubert_corn", "DeepPavlov/rubert-base-cased", "ruBERT + CORN"),
-    ("rubert_coral", "DeepPavlov/rubert-base-cased", "ruBERT + CORAL"),
-    ("early_fusion_xlmr_coral", "Hybrid Fusion", "Early Fusion (XLM-R + 24 + CORAL)"),
-    ("early_fusion_rubert_coral", "Hybrid Fusion", "Early Fusion (ruBERT + 24 + CORAL)"),
-    ("late_fusion_xlmr_coral__feat24_corn", "Hybrid Fusion", "Late Fusion (XLM-R CORAL + Feat-CORN)"),
-    ("late_fusion_xlmr_coral__lgbm_ordinal", "Hybrid Fusion", "Late Fusion (XLM-R CORAL + LGBM-Ord)"),
-    ("late_fusion_rubert_coral__feat24_corn", "Hybrid Fusion", "Late Fusion (ruBERT CORAL + Feat-CORN)"),
-    ("late_fusion_rubert_coral__lgbm_ordinal", "Hybrid Fusion", "Late Fusion (ruBERT CORAL + LGBM-Ord)"),
-    ("late_fusion_xlmr_coral__rubert_coral", "Hybrid Fusion", "Late Fusion (XLM-R + ruBERT CORAL)"),
+    ("rubert_corn", "DeepPavlov/rubert-base-cased", "ruBERT + CORN (Naive)"),
+    ("rubert_corn_cal", "DeepPavlov/rubert-base-cased", "ruBERT + CORN (Calibrated)"),
+    ("rubert_coral", "DeepPavlov/rubert-base-cased", "ruBERT + CORAL (Naive)"),
+    ("rubert_coral_cal", "DeepPavlov/rubert-base-cased", "ruBERT + CORAL (Calibrated)"),
+    ("early_fusion_xlmr_coral", "Hybrid Fusion", "Early Fusion (XLM-R + 24 + CORAL Naive)"),
+    ("early_fusion_xlmr_coral_cal", "Hybrid Fusion", "Early Fusion (XLM-R + 24 + CORAL Cal.)"),
+    ("early_fusion_rubert_coral", "Hybrid Fusion", "Early Fusion (ruBERT + 24 + CORAL Naive)"),
+    ("early_fusion_rubert_coral_cal", "Hybrid Fusion", "Early Fusion (ruBERT + 24 + CORAL Cal.)"),
+    ("late_fusion_xlmr_coral__feat24_corn", "Hybrid Fusion", "Late Fusion (XLM-R Naive + Feat-CORN)"),
+    ("late_fusion_xlmr_coral__lgbm_ordinal", "Hybrid Fusion", "Late Fusion (XLM-R Naive + LGBM-Ord)"),
+    ("late_fusion_rubert_coral__feat24_corn", "Hybrid Fusion", "Late Fusion (ruBERT Naive + Feat-CORN)"),
+    ("late_fusion_rubert_coral__lgbm_ordinal", "Hybrid Fusion", "Late Fusion (ruBERT Naive + LGBM-Ord)"),
+    ("late_fusion_xlmr_coral__rubert_coral", "Hybrid Fusion", "Late Fusion (XLM-R + ruBERT Naive)"),
+    ("late_fusion_xlmr_coral_cal__feat24_corn", "Hybrid Fusion", "Late Fusion (XLM-R Cal. + Feat-CORN)"),
+    ("late_fusion_xlmr_coral_cal__lgbm_ordinal", "Hybrid Fusion", "Late Fusion (XLM-R Cal. + LGBM-Ord)"),
+    ("late_fusion_rubert_coral_cal__feat24_corn", "Hybrid Fusion", "Late Fusion (ruBERT Cal. + Feat-CORN)"),
+    ("late_fusion_rubert_coral_cal__lgbm_ordinal", "Hybrid Fusion", "Late Fusion (ruBERT Cal. + LGBM-Ord)"),
+    ("late_fusion_xlmr_coral_cal__rubert_coral_cal", "Hybrid Fusion", "Late Fusion (XLM-R + ruBERT Cal.)"),
     ("late_fusion_best_deep__best_feat", "Hybrid Fusion", "Late Fusion (Auto Best Deep + Feat)"),
 ]
 
 KEY_SIGNIFICANCE_PAIRS: List[Tuple[str, str, str]] = [
-    ("xlmr_coral", "xlmr_ce", "RQ2: XLM-R CORAL vs. Cross-Entropy"),
-    ("xlmr_coral", "xlmr_mse", "RQ2: XLM-R CORAL vs. MSE"),
-    ("xlmr_coral", "xlmr_corn", "RQ2: XLM-R CORAL vs. CORN"),
-    ("rubert_coral", "rubert_ce", "RQ2: ruBERT CORAL vs. Cross-Entropy"),
-    ("rubert_coral", "rubert_mse", "RQ2: ruBERT CORAL vs. MSE"),
-    ("rubert_coral", "rubert_corn", "RQ2: ruBERT CORAL vs. CORN"),
-    ("rubert_coral", "xlmr_coral", "Backbone: ruBERT CORAL vs. XLM-R CORAL"),
-    ("xlmr_coral", "feat24_corn_linear", "RQ1: XLM-R CORAL vs. Feature-24 CORN"),
-    ("xlmr_coral", "lgbm_ordinal_feat24", "RQ1: XLM-R CORAL vs. LightGBM Ordinal"),
-    ("xlmr_coral", "tfidf_word_char_ridge", "RQ1: XLM-R CORAL vs. TF-IDF Ridge"),
+    ("xlmr_coral_cal", "xlmr_coral", "Calibration: XLM-R CORAL Cal. vs. Naive"),
+    ("rubert_coral_cal", "rubert_coral", "Calibration: ruBERT CORAL Cal. vs. Naive"),
+    ("xlmr_coral_cal", "xlmr_ce", "RQ2: XLM-R CORAL (Cal.) vs. Cross-Entropy"),
+    ("xlmr_coral_cal", "xlmr_mse", "RQ2: XLM-R CORAL (Cal.) vs. MSE"),
+    ("xlmr_coral_cal", "xlmr_corn_cal", "RQ2: XLM-R CORAL (Cal.) vs. CORN (Cal.)"),
+    ("rubert_coral_cal", "rubert_ce", "RQ2: ruBERT CORAL (Cal.) vs. Cross-Entropy"),
+    ("rubert_coral_cal", "rubert_mse", "RQ2: ruBERT CORAL (Cal.) vs. MSE"),
+    ("rubert_corn_cal", "rubert_ce", "RQ2: ruBERT CORN (Cal.) vs. Cross-Entropy"),
+    ("rubert_coral_cal", "xlmr_coral_cal", "Backbone: ruBERT vs. XLM-R (Cal. CORAL)"),
+    ("xlmr_coral_cal", "feat24_corn_linear", "RQ1: XLM-R CORAL (Cal.) vs. Feature-24 CORN"),
+    ("xlmr_coral_cal", "feat24_plus_len_ridge", "RQ1: XLM-R CORAL (Cal.) vs. Feat-24+Len"),
+    ("xlmr_coral_cal", "lgbm_ordinal_feat24", "RQ1: XLM-R CORAL (Cal.) vs. LightGBM Ord."),
+    ("xlmr_coral_cal", "tfidf_word_char_ridge", "RQ1: XLM-R CORAL (Cal.) vs. TF-IDF Ridge"),
+    ("early_fusion_xlmr_coral_cal", "xlmr_coral_cal", "RQ3: Early Fusion (Cal.) vs. XLM-R CORAL"),
+    ("late_fusion_xlmr_coral_cal__feat24_corn", "xlmr_coral_cal", "RQ3: Late Fusion (Cal.) vs. XLM-R CORAL"),
+    ("late_fusion_xlmr_coral_cal__rubert_coral_cal", "xlmr_coral_cal", "Ensemble: XLM-R+ruBERT (Cal.) vs. XLM-R"),
+    ("xlmr_coral", "xlmr_ce", "RQ2 (Naive): XLM-R CORAL vs. Cross-Entropy"),
+    ("xlmr_coral", "xlmr_mse", "RQ2 (Naive): XLM-R CORAL vs. MSE"),
+    ("rubert_coral", "rubert_ce", "RQ2 (Naive): ruBERT CORAL vs. Cross-Entropy"),
+    ("rubert_coral", "xlmr_coral", "Backbone (Naive): ruBERT vs. XLM-R CORAL"),
     ("feat24_coral_linear", "feat24_ridge", "RQ2 (Tabular): Feature-24 CORAL vs. Ridge"),
     ("feat24_plus_len_ridge", "feat24_ridge", "Length Ablation: Feat-24+Len vs. Feat-24"),
     ("feat24_ridge", "length_only_ridge", "Linguistic Signal: Feat-24 vs. Length-Only"),
-    ("early_fusion_xlmr_coral", "xlmr_coral", "RQ3: Early Fusion vs. XLM-R CORAL"),
-    ("late_fusion_xlmr_coral__feat24_corn", "xlmr_coral", "RQ3: Late Fusion vs. XLM-R CORAL"),
-    ("late_fusion_xlmr_coral__rubert_coral", "xlmr_coral", "Ensemble: XLM-R+ruBERT vs. XLM-R CORAL"),
 ]
 
 
@@ -544,14 +562,28 @@ def generate_all_figures(
         fig, axes = plt.subplots(1, 2 if has_tok else 1, figsize=(11 if has_tok else 6.5, 4.2))
         ax0 = axes[0] if has_tok else axes
         x = np.arange(NUM_CLASSES)
+        short_actfl = ["0\nNM", "1\nNH", "2\nIL", "3\nIM", "4\nIH", "5\nAL", "6\nAM", "7\nAH"]
         bars = ax0.bar(x, counts, color=band_colors, edgecolor="black", linewidth=0.6)
         ax0.set_xticks(x)
-        ax0.set_xticklabels([f"{k}\n{ACTFL_LABELS[k].replace(' ', chr(10))}" for k in range(NUM_CLASSES)], fontsize=7.5)
+        ax0.set_xticklabels(short_actfl, fontsize=8.5)
         ax0.set_ylabel("Number of Essays")
+        ax0.set_ylim(0, max(counts) * 1.14)
         ax0.set_title("(a) ACTFL Proficiency Distribution (N = 1,092)")
         ax0.grid(axis="y", linestyle="--", alpha=0.35)
+        from matplotlib.patches import Patch
+
+        ax0.legend(
+            handles=[
+                Patch(facecolor="#4c72b0", edgecolor="black", label="Novice {0,1}"),
+                Patch(facecolor="#55a868", edgecolor="black", label="Intermediate {2–4}"),
+                Patch(facecolor="#c44e52", edgecolor="black", label="Advanced {5–7}"),
+            ],
+            loc="upper right",
+            frameon=True,
+            fontsize=8,
+        )
         for b, c in zip(bars, counts):
-            ax0.text(b.get_x() + b.get_width() / 2, c + 4, str(c), ha="center", va="bottom", fontsize=8)
+            ax0.text(b.get_x() + b.get_width() / 2, c + 5, str(c), ha="center", va="bottom", fontsize=8.5)
 
         if has_tok:
             ax1 = axes[1]
@@ -591,12 +623,22 @@ def generate_all_figures(
             b_mat = np.array([-np.array(f["biases"]) for f in coral_art["folds"].values()])
             t_mean = np.sort(b_mat.mean(axis=0))
             t_std = b_mat.std(axis=0)
-            ax0.axhline(0, color="gray", alpha=0.5, zorder=1)
-            ax0.errorbar(t_mean, np.zeros_like(t_mean), xerr=t_std, fmt="o", color="#c44e52", ecolor="black", capsize=4, markersize=9, zorder=3, label="Feature-CORAL (5-fold mean ± std)")
+            ax0.axhline(0.0, color="gray", alpha=0.5, zorder=1)
+            ax0.errorbar(t_mean, np.zeros_like(t_mean), xerr=t_std, fmt="o", color="#c44e52", ecolor="black", capsize=4, markersize=8, zorder=3, label="Feature-CORAL (5-fold)")
             for i, tm in enumerate(t_mean):
-                ax0.annotate(f"$\\tau_{i}$", (tm, 0.03 if i % 2 == 0 else -0.05), ha="center", fontsize=9, fontweight="bold")
-            # Overlay Deep CORAL learned thresholds if available (standardized to same range for shape comparison)
-            for deep_k, y_off, col, lbl in (("xlmr_coral", 0.12, "#4c72b0", "XLM-R CORAL"), ("rubert_coral", -0.12, "#55a868", "ruBERT CORAL")):
+                ax0.annotate(f"$\\tau_{i}$", (tm, 0.045 if i % 2 == 0 else -0.075), ha="center", fontsize=8.5, fontweight="bold")
+            # Overlay Naive vs Calibrated Deep CORAL learned thresholds
+            deep_tracks = [
+                ("xlmr_coral", 0.24, "#999999", "x", "XLM-R CORAL Naive (frozen ≈ 0)"),
+                ("xlmr_coral_cal", 0.12, "#4c72b0", "s", "XLM-R CORAL Calibrated"),
+                ("rubert_coral_cal", -0.14, "#55a868", "D", "ruBERT CORAL Calibrated"),
+            ]
+            if "xlmr_coral_cal" not in all_metrics and "rubert_coral" in all_metrics:
+                deep_tracks = [
+                    ("xlmr_coral", 0.14, "#4c72b0", "s", "XLM-R CORAL (Naive)"),
+                    ("rubert_coral", -0.14, "#55a868", "D", "ruBERT CORAL (Naive)"),
+                ]
+            for deep_k, y_off, col, mkr, lbl in deep_tracks:
                 if deep_k in all_metrics:
                     fdiag = all_metrics[deep_k].get("metadata", {}).get("fold_diagnostics", {})
                     db = [np.sort(-np.array(fd["learned_coral_biases"])) for fd in fdiag.values() if "learned_coral_biases" in fd]
@@ -604,12 +646,12 @@ def generate_all_figures(
                         dm = np.mean(db, axis=0)
                         ds = np.std(db, axis=0)
                         ax0.axhline(y_off, color="gray", alpha=0.35, zorder=1)
-                        ax0.errorbar(dm, np.full_like(dm, y_off), xerr=ds, fmt="s", color=col, ecolor="black", capsize=3, markersize=7, zorder=3, label=f"{lbl} (5-fold)")
-            ax0.set_ylim(-0.22, 0.22)
+                        ax0.errorbar(dm, np.full_like(dm, y_off), xerr=ds, fmt=mkr, color=col, ecolor="black", capsize=3, markersize=6.5, zorder=3, label=lbl)
+            ax0.set_ylim(-0.28, 0.34)
             ax0.set_yticks([])
             ax0.set_xlabel("Learned Latent Threshold Position ($-b_k$)")
-            ax0.set_title("(a) Non-Equidistant Learned CORAL Thresholds")
-            ax0.legend(loc="lower right", frameon=True)
+            ax0.set_title("(a) Learned CORAL Thresholds (Naive vs. Calibrated)")
+            ax0.legend(loc="lower right", frameon=True, fontsize=8)
             ax0.grid(axis="x", linestyle="--", alpha=0.35)
 
             # Panel (b): Feature-CORN boundary weight heatmap (mean across 5 folds)
@@ -680,15 +722,18 @@ def generate_all_figures(
         "feat24_plus_len_ridge",
         "xlmr_mse",
         "xlmr_ce",
-        "xlmr_corn",
+        "xlmr_corn_cal" if "xlmr_corn_cal" in all_metrics else "xlmr_corn",
         "xlmr_coral",
+        "xlmr_coral_cal",
         "rubert_mse",
         "rubert_ce",
-        "rubert_corn",
+        "rubert_corn_cal" if "rubert_corn_cal" in all_metrics else "rubert_corn",
         "rubert_coral",
-        "early_fusion_xlmr_coral",
-        "late_fusion_xlmr_coral__feat24_corn",
-        "late_fusion_xlmr_coral__rubert_coral",
+        "rubert_coral_cal",
+        "early_fusion_xlmr_coral_cal" if "early_fusion_xlmr_coral_cal" in all_metrics else "early_fusion_xlmr_coral",
+        "early_fusion_rubert_coral_cal" if "early_fusion_rubert_coral_cal" in all_metrics else "early_fusion_rubert_coral",
+        "late_fusion_xlmr_coral_cal__feat24_corn" if "late_fusion_xlmr_coral_cal__feat24_corn" in all_metrics else "late_fusion_xlmr_coral__feat24_corn",
+        "late_fusion_xlmr_coral_cal__rubert_coral_cal" if "late_fusion_xlmr_coral_cal__rubert_coral_cal" in all_metrics else "late_fusion_xlmr_coral__rubert_coral",
     ]
     pretty_map = {m: p for m, _, p in MODEL_CATALOG}
     present = [m for m in key_order if m in all_metrics]
@@ -699,23 +744,25 @@ def generate_all_figures(
         mae_m = [all_metrics[m]["cv_fold_mean_std"]["mae"]["mean"] for m in present]
         mae_s = [all_metrics[m]["cv_fold_mean_std"]["mae"]["std"] for m in present]
 
-        fig, (ax0, ax1) = plt.subplots(1, 2, figsize=(12.5, max(4.2, 0.38 * len(present))), sharey=True)
+        fig, (ax0, ax1) = plt.subplots(1, 2, figsize=(13.5, max(4.5, 0.38 * len(present))), sharey=True)
         ax0.barh(y_pos, q_m, xerr=q_s, color="#4c72b0", alpha=0.9, capsize=3)
         ax0.set_yticks(y_pos)
         ax0.set_yticklabels([pretty_map.get(m, m) for m in present])
         ax0.invert_yaxis()
+        ax0.set_xlim(0.0, max(qv + qs for qv, qs in zip(q_m, q_s)) + 0.12)
         ax0.set_xlabel("QWK (5-Fold Nested Group CV, Higher is Better)")
         ax0.set_title("(a) Quadratic Weighted Kappa")
         ax0.grid(axis="x", linestyle="--", alpha=0.35)
-        for yp, qv in zip(y_pos, q_m):
-            ax0.text(qv + 0.008, yp, f"{qv:.3f}", va="center", fontsize=8)
+        for yp, qv, qs in zip(y_pos, q_m, q_s):
+            ax0.text(qv + qs + 0.012, yp, f"{qv:.3f}", va="center", fontsize=8)
 
         ax1.barh(y_pos, mae_m, xerr=mae_s, color="#c44e52", alpha=0.9, capsize=3)
+        ax1.set_xlim(0.0, max(mv + ms for mv, ms in zip(mae_m, mae_s)) + 0.14)
         ax1.set_xlabel("MAE (5-Fold Nested Group CV, Lower is Better)")
         ax1.set_title("(b) Mean Absolute Error")
         ax1.grid(axis="x", linestyle="--", alpha=0.35)
-        for yp, mv in zip(y_pos, mae_m):
-            ax1.text(mv + 0.008, yp, f"{mv:.3f}", va="center", fontsize=8)
+        for yp, mv, ms in zip(y_pos, mae_m, mae_s):
+            ax1.text(mv + ms + 0.012, yp, f"{mv:.3f}", va="center", fontsize=8)
 
         fig.tight_layout()
         png_p, _ = _save_fig(fig, fig_dir, "fig4_model_leaderboard")
@@ -723,10 +770,19 @@ def generate_all_figures(
         saved["fig4"] = str(png_p)
 
     # --- Fig 5: Mean ± Std Inner-Dev Learning Curves Across 5 Folds ---
-    deep_curve_models = [m for m in ("xlmr_mse", "xlmr_ce", "xlmr_corn", "xlmr_coral", "rubert_coral") if m in all_metrics]
+    coral_xlmr_k = "xlmr_coral_cal" if "xlmr_coral_cal" in all_metrics else "xlmr_coral"
+    coral_rubert_k = "rubert_coral_cal" if "rubert_coral_cal" in all_metrics else "rubert_coral"
+    corn_xlmr_k = "xlmr_corn_cal" if "xlmr_corn_cal" in all_metrics else "xlmr_corn"
+    deep_curve_models = [m for m in ("xlmr_mse", "xlmr_ce", corn_xlmr_k, coral_xlmr_k, coral_rubert_k) if m in all_metrics]
     if deep_curve_models:
         fig, ax = plt.subplots(figsize=(7.5, 4.5))
-        colors = {"xlmr_mse": "#8c8c8c", "xlmr_ce": "#4c72b0", "xlmr_corn": "#dd8452", "xlmr_coral": "#c44e52", "rubert_coral": "#55a868"}
+        colors = {
+            "xlmr_mse": "#8c8c8c",
+            "xlmr_ce": "#4c72b0",
+            corn_xlmr_k: "#dd8452",
+            coral_xlmr_k: "#c44e52",
+            coral_rubert_k: "#55a868",
+        }
         for m in deep_curve_models:
             fdiag = all_metrics[m].get("metadata", {}).get("fold_diagnostics", {})
             ep_buckets: Dict[int, List[float]] = collections.defaultdict(list)

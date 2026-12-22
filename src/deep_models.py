@@ -69,6 +69,11 @@ class DeepTrainConfig:
     max_grad_norm: float = 1.0
     tune_lr: bool = False
     lr_candidates: Optional[Tuple[float, ...]] = None
+    calibrated: bool = False
+    head_weight_lr: Optional[float] = None
+    head_bias_lr: Optional[float] = None
+    init_prior_bias: Optional[bool] = None
+    ordinal_decode_mode: Optional[str] = None
     seed: int = 42
     n_splits: int = 5
     use_amp: bool = True
@@ -79,11 +84,27 @@ class DeepTrainConfig:
             raise ValueError(f"Unsupported head '{self.head}'; expected one of {VALID_HEADS}")
         if self.lr_candidates is None:
             self.lr_candidates = default_lr_candidates(self.head, tune_lr=self.tune_lr)
+        if self.calibrated:
+            if self.head_weight_lr is None:
+                self.head_weight_lr = 2e-4
+            if self.head_bias_lr is None:
+                self.head_bias_lr = 5e-3
+            if self.init_prior_bias is None:
+                self.init_prior_bias = self.head in ("coral", "corn")
+            if self.ordinal_decode_mode is None:
+                # Official Shi, Cao & Raschka (2023) CORN rule is threshold_0.5; CORAL uses expected_rank
+                self.ordinal_decode_mode = "threshold_0.5" if self.head == "corn" else "expected_rank"
+        else:
+            if self.init_prior_bias is None:
+                self.init_prior_bias = False
+            if self.ordinal_decode_mode is None:
+                self.ordinal_decode_mode = "expected_rank"
 
     @property
     def model_name(self) -> str:
-        suffix = "_no_stubs" if self.exclude_stubs else ""
-        return make_deep_model_name(self.backbone, self.head, suffix=suffix)
+        cal_suf = "_cal" if self.calibrated else ""
+        stub_suf = "_no_stubs" if self.exclude_stubs else ""
+        return make_deep_model_name(self.backbone, self.head, suffix=f"{cal_suf}{stub_suf}")
 
     def to_dict(self) -> Dict[str, Any]:
         d = dataclasses.asdict(self)
@@ -109,6 +130,44 @@ def default_lr_candidates(head: str, tune_lr: bool = False) -> Tuple[float, ...]
     return (1e-5,) if head in ("coral", "corn") else (2e-5,)
 
 
+def compute_coral_prior_biases(
+    train_labels: Sequence[int],
+    num_classes: int = NUM_CLASSES,
+    eps: float = 0.5,
+) -> List[float]:
+    """Empirical cumulative log-odds logit(P_train(y > k)) for CORAL bias initialization.
+
+    Computed strictly on `inner_train` labels (zero leakage). Laplace smoothing (`eps=0.5`)
+    guarantees finite, strictly decreasing thresholds b_0 > b_1 > ... > b_{K-2}.
+    """
+    n = len(train_labels)
+    if n == 0:
+        raise ValueError("Empty train_labels for CORAL prior bias computation.")
+    biases: List[float] = []
+    for k in range(num_classes - 1):
+        pos = sum(1 for y in train_labels if int(y) > k)
+        p = (pos + eps) / (n + 2.0 * eps)
+        biases.append(math.log(p / (1.0 - p)))
+    return biases
+
+
+def compute_corn_prior_biases(
+    train_labels: Sequence[int],
+    num_classes: int = NUM_CLASSES,
+    eps: float = 0.5,
+) -> List[float]:
+    """Empirical conditional log-odds logit(P_train(y > k | y >= k)) for CORN bias init."""
+    if not train_labels:
+        raise ValueError("Empty train_labels for CORN prior bias computation.")
+    biases: List[float] = []
+    for k in range(num_classes - 1):
+        elig = sum(1 for y in train_labels if int(y) >= k)
+        pos = sum(1 for y in train_labels if int(y) > k)
+        p = (pos + eps) / (elig + 2.0 * eps)
+        biases.append(math.log(p / (1.0 - p)))
+    return biases
+
+
 def _softmax(row: Sequence[float]) -> List[float]:
     m = max(float(v) for v in row)
     exps = [math.exp(float(v) - m) for v in row]
@@ -120,14 +179,16 @@ def decode_head_outputs(
     head: str,
     raw_outputs: Sequence[Sequence[float]],
     num_classes: int = NUM_CLASSES,
+    ordinal_mode: str = "expected_rank",
 ) -> Tuple[List[float], List[int], List[Dict[str, Any]]]:
     """Pure-Python canonical decoder for all 4 Transformer heads.
 
     Returns (y_pred_cont, y_pred_int, extra_cols_per_row):
     - `mse`  : scalar -> clipped & rounded int
     - `ce`   : softmax expected score sum_k k*p_k (continuous), argmax (int), plus prob_0..prob_7
-    - `coral`: expected rank sum_k sigmoid(z_k), rounded int, plus threshold_0.5 int & logit_0..logit_6
-    - `corn` : chain-rule expected rank, rounded int, plus threshold_0.5 int & logit_0..logit_6
+    - `coral`: cumulative sigmoid probs; `ordinal_mode` selects primary int ('expected_rank' or 'threshold_0.5')
+               and stores both `y_pred_int_exp` and `y_pred_int_thr05` plus `logit_0..logit_6`
+    - `corn` : chain-rule cumulative probs; `ordinal_mode` selects primary int and stores both + logits
     """
     if head == "mse":
         cont = [float(r[0]) if isinstance(r, (list, tuple)) else float(r) for r in raw_outputs]
@@ -146,27 +207,23 @@ def decode_head_outputs(
             extras.append({f"prob_{k}": round(probs[k], 6) for k in range(len(probs))})
         return cont, ints, extras
 
-    if head == "coral":
-        cont, ints = coral_logits_to_predictions(raw_outputs, mode="expected_rank")
-        _, thr05 = coral_logits_to_predictions(raw_outputs, mode="threshold_0.5")
+    if head in ("coral", "corn"):
+        fn = coral_logits_to_predictions if head == "coral" else corn_logits_to_predictions
+        cont, exp_ints = fn(raw_outputs, mode="expected_rank")
+        _, thr_ints = fn(raw_outputs, mode="threshold_0.5")
+        if ordinal_mode == "expected_rank":
+            primary_ints = exp_ints
+        elif ordinal_mode == "threshold_0.5":
+            primary_ints = thr_ints
+        else:
+            raise ValueError(f"Unsupported ordinal_mode '{ordinal_mode}'")
         extras = []
-        for row, t05 in zip(raw_outputs, thr05):
-            ex: Dict[str, Any] = {"y_pred_int_thr05": int(t05)}
+        for row, ei, ti in zip(raw_outputs, exp_ints, thr_ints):
+            ex: Dict[str, Any] = {"y_pred_int_exp": int(ei), "y_pred_int_thr05": int(ti)}
             for k, val in enumerate(row):
                 ex[f"logit_{k}"] = round(float(val), 6)
             extras.append(ex)
-        return cont, ints, extras
-
-    if head == "corn":
-        cont, ints = corn_logits_to_predictions(raw_outputs, mode="expected_rank")
-        _, thr05 = corn_logits_to_predictions(raw_outputs, mode="threshold_0.5")
-        extras = []
-        for row, t05 in zip(raw_outputs, thr05):
-            ex = {"y_pred_int_thr05": int(t05)}
-            for k, val in enumerate(row):
-                ex[f"logit_{k}"] = round(float(val), 6)
-            extras.append(ex)
-        return cont, ints, extras
+        return cont, primary_ints, extras
 
     raise ValueError(f"Unsupported head '{head}'")
 
@@ -454,15 +511,81 @@ def _predict_loader(model: Any, loader: Any, device: Any) -> List[List[float]]:
     return all_logits
 
 
+def build_differential_optimizer(
+    model: Any,
+    backbone_lr: float,
+    weight_decay: float,
+    head_weight_lr: Optional[float] = None,
+    head_bias_lr: Optional[float] = None,
+):
+    """Build AdamW with separate parameter groups so ordinal head biases don't freeze at 1e-5."""
+    import torch
+
+    if head_weight_lr is None and head_bias_lr is None:
+        return torch.optim.AdamW(model.parameters(), lr=backbone_lr, weight_decay=weight_decay)
+
+    hw_lr = head_weight_lr if head_weight_lr is not None else backbone_lr
+    hb_lr = head_bias_lr if head_bias_lr is not None else backbone_lr
+    no_decay_terms = ("bias", "LayerNorm.weight", "layer_norm.weight")
+
+    bb_decay, bb_nodecay, hd_weight, hd_bias = [], [], [], []
+    for name, param in model.named_parameters():
+        if not param.requires_grad:
+            continue
+        if name.startswith("head."):
+            if "bias" in name:
+                hd_bias.append(param)
+            else:
+                hd_weight.append(param)
+        elif any(nd in name for nd in no_decay_terms):
+            bb_nodecay.append(param)
+        else:
+            bb_decay.append(param)
+
+    groups = []
+    if bb_decay:
+        groups.append({"params": bb_decay, "lr": backbone_lr, "weight_decay": weight_decay})
+    if bb_nodecay:
+        groups.append({"params": bb_nodecay, "lr": backbone_lr, "weight_decay": 0.0})
+    if hd_weight:
+        groups.append({"params": hd_weight, "lr": hw_lr, "weight_decay": weight_decay})
+    if hd_bias:
+        groups.append({"params": hd_bias, "lr": hb_lr, "weight_decay": 0.0})
+    return torch.optim.AdamW(groups)
+
+
+def apply_prior_bias_init(
+    model: Any,
+    head_type: str,
+    train_labels: Sequence[int],
+    num_classes: int = NUM_CLASSES,
+) -> Optional[List[float]]:
+    """Initialize CORAL or CORN head biases to empirical inner_train log-odds."""
+    import torch
+
+    if head_type == "coral":
+        priors = compute_coral_prior_biases(train_labels, num_classes=num_classes)
+        with torch.no_grad():
+            model.head.coral_bias.copy_(torch.tensor(priors, dtype=model.head.coral_bias.dtype, device=model.head.coral_bias.device))
+        return priors
+    if head_type == "corn":
+        priors = compute_corn_prior_biases(train_labels, num_classes=num_classes)
+        with torch.no_grad():
+            model.head.bias.copy_(torch.tensor(priors, dtype=model.head.bias.dtype, device=model.head.bias.device))
+        return priors
+    return None
+
+
 def _train_single_lr_run(
     cfg: DeepTrainConfig,
     train_loader: Any,
+    train_labels: Sequence[int],
     dev_loader: Any,
     dev_labels: Sequence[int],
     lr: float,
     device: Any,
     run_seed: int,
-) -> Tuple[float, int, Dict[str, Any], List[Dict[str, float]]]:
+) -> Tuple[float, int, Dict[str, Any], List[Dict[str, float]], Optional[List[float]]]:
     """Train one Transformer run on inner_train, early-stopping strictly on inner_dev QWK."""
     import torch
     from transformers import get_linear_schedule_with_warmup
@@ -475,7 +598,17 @@ def _train_single_lr_run(
         dropout=cfg.dropout,
     ).to(device)
 
-    optimizer = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=cfg.weight_decay)
+    init_priors: Optional[List[float]] = None
+    if cfg.init_prior_bias and cfg.head in ("coral", "corn"):
+        init_priors = apply_prior_bias_init(model, cfg.head, train_labels, num_classes=cfg.num_classes)
+
+    optimizer = build_differential_optimizer(
+        model,
+        backbone_lr=lr,
+        weight_decay=cfg.weight_decay,
+        head_weight_lr=cfg.head_weight_lr,
+        head_bias_lr=cfg.head_bias_lr,
+    )
     total_steps = max(len(train_loader) * cfg.epochs, 1)
     warmup_steps = int(round(total_steps * cfg.warmup_ratio))
     scheduler = get_linear_schedule_with_warmup(optimizer, num_warmup_steps=warmup_steps, num_training_steps=total_steps)
@@ -523,7 +656,9 @@ def _train_single_lr_run(
 
         avg_train_loss = total_loss / max(len(train_loader), 1)
         dev_raw = _predict_loader(model, dev_loader, device)
-        _, dev_int, _ = decode_head_outputs(cfg.head, dev_raw, num_classes=cfg.num_classes)
+        _, dev_int, _ = decode_head_outputs(
+            cfg.head, dev_raw, num_classes=cfg.num_classes, ordinal_mode=cfg.ordinal_decode_mode or "expected_rank"
+        )
         dev_m = compute_metrics(dev_labels, dev_int, num_classes=cfg.num_classes)
 
         history.append({
@@ -548,7 +683,7 @@ def _train_single_lr_run(
     del model, optimizer, scheduler
     if torch.cuda.is_available():
         torch.cuda.empty_cache()
-    return best_qwk, best_epoch, best_state, history
+    return best_qwk, best_epoch, best_state, history, init_priors
 
 
 def run_transformer_cv(
@@ -595,6 +730,7 @@ def run_transformer_cv(
         tr_rows = [r for r in rows if r[role_col] == "inner_train"]
         dev_rows = [r for r in rows if r[role_col] == "inner_dev"]
         te_rows = [r for r in rows if r[role_col] == "test"]
+        tr_labels = [int(r["label"]) for r in tr_rows]
         dev_labels = [int(r["label"]) for r in dev_rows]
         te_labels = [int(r["label"]) for r in te_rows]
 
@@ -607,11 +743,13 @@ def run_transformer_cv(
         best_epoch = 0
         best_state: Optional[Dict[str, Any]] = None
         best_history: List[Dict[str, float]] = []
+        best_init_priors: Optional[List[float]] = None
 
         for lr_idx, lr in enumerate(cfg.lr_candidates or (1e-5,)):
-            dq, ep, state, hist = _train_single_lr_run(
+            dq, ep, state, hist, priors = _train_single_lr_run(
                 cfg=cfg,
                 train_loader=train_loader,
+                train_labels=tr_labels,
                 dev_loader=dev_loader,
                 dev_labels=dev_labels,
                 lr=lr,
@@ -624,6 +762,7 @@ def run_transformer_cv(
                 best_epoch = ep
                 best_state = state
                 best_history = hist
+                best_init_priors = priors
 
         # Reload best checkpoint cleanly and verify bit-for-bit parameter & coral_bias fidelity
         eval_model = build_ordinal_transformer(
@@ -644,13 +783,19 @@ def run_transformer_cv(
             if cfg.head == "coral"
             else None
         )
+        corn_biases = (
+            eval_model.head.bias.detach().cpu().tolist()
+            if cfg.head == "corn"
+            else None
+        )
 
         del eval_model, best_state
         if torch.cuda.is_available():
             torch.cuda.empty_cache()
 
-        dev_cont, dev_int, dev_extra = decode_head_outputs(cfg.head, dev_raw, num_classes=cfg.num_classes)
-        te_cont, te_int, te_extra = decode_head_outputs(cfg.head, te_raw, num_classes=cfg.num_classes)
+        dec_mode = cfg.ordinal_decode_mode or "expected_rank"
+        dev_cont, dev_int, dev_extra = decode_head_outputs(cfg.head, dev_raw, num_classes=cfg.num_classes, ordinal_mode=dec_mode)
+        te_cont, te_int, te_extra = decode_head_outputs(cfg.head, te_raw, num_classes=cfg.num_classes, ordinal_mode=dec_mode)
 
         fold_dev_records = [
             {**_make_oof_row(r, fold, pc, pi), **ex}
@@ -672,8 +817,12 @@ def run_transformer_cv(
             "test_acc": te_m["accuracy"],
             "history": best_history,
         }
+        if best_init_priors is not None:
+            fold_meta["initial_prior_biases"] = [round(b, 6) for b in best_init_priors]
         if coral_biases is not None:
             fold_meta["learned_coral_biases"] = [round(b, 6) for b in coral_biases]
+        if corn_biases is not None:
+            fold_meta["learned_corn_biases"] = [round(b, 6) for b in corn_biases]
 
         print(
             f"  Fold {fold} (lr={best_lr:.0e}, ep={best_epoch}) | "
@@ -696,13 +845,18 @@ def run_transformer_cv(
         "config": cfg.to_dict(),
         "fold_diagnostics": fold_diagnostics,
     }
-    # Log transparent threshold-0.5 decoding ablation alongside expected-rank for ordinal heads
+    # Log BOTH expected-rank and threshold-0.5 pooled OOF decodings transparently
     if cfg.head in ("coral", "corn"):
         y_all = [int(r["y_true"]) for r in all_test_rows]
         p_thr05 = [int(r["y_pred_int_thr05"]) for r in all_test_rows]
         metadata["threshold_0_5_ablation_pooled_oof"] = compute_metrics(
             y_all, p_thr05, num_classes=cfg.num_classes
         )
+        if "y_pred_int_exp" in all_test_rows[0]:
+            p_exp = [int(r["y_pred_int_exp"]) for r in all_test_rows]
+            metadata["expected_rank_ablation_pooled_oof"] = compute_metrics(
+                y_all, p_exp, num_classes=cfg.num_classes
+            )
 
     _save_dev_predictions(model_name, all_dev_rows, results_dir)
     summary = save_model_oof_and_metrics(
