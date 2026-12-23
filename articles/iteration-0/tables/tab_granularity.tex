@@ -1,6 +1,8 @@
 \begin{table}[t]
 \centering
-\small
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\columnwidth}{!}{%
 \begin{tabular}{lccccc}
 \toprule
 \textbf{Evaluation Level} & \textbf{N} & \textbf{Acc} & \textbf{QWK} & \textbf{MAE} & \textbf{RMSE} \\
@@ -10,7 +12,8 @@ Essay Coarse (3 Band) & 1092 & 80.6\% & 0.691 & 0.194 & 0.441 \\
 Exam Holistic (8 ACTFL) & 414 & 52.4\% & 0.845 & 0.512 & 0.768 \\
 Exam Holistic (3 Band) & 414 & 84.5\% & 0.743 & 0.155 & 0.393 \\
 \bottomrule
-\end{tabular}
-\caption{Verified OOF granularity evaluation for best system (\texttt{late\_fusion\_xlmr\_coral\_cal\_\_rubert\_coral\_cal}) using true ACTFL bands (Novice \{0,1\}, Intermediate \{2,3,4\}, Advanced \{5,6,7\}).}
+\end{tabular}%
+}
+\caption{Verified OOF granularity evaluation for our best system (Late Fusion: XLM-R + ruBERT Cal.) using true ACTFL bands (Novice \{0,1\}, Intermediate \{2,3,4\}, Advanced \{5,6,7\}).}
 \label{tab:granularity}
 \end{table}

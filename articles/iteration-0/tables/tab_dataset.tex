@@ -1,22 +1,25 @@
 \begin{table}[t]
 \centering
-\small
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\columnwidth}{!}{%
 \begin{tabular}{rllrrr}
 \toprule
-\textbf{ID} & \textbf{ACTFL Level} & \textbf{Band} & \textbf{Count} & \textbf{Share} & \textbf{$>$512 tok} \\
+\textbf{ID} & \textbf{ACTFL Level} & \textbf{Band} & \textbf{N} & \textbf{Share} & \textbf{$>$512 tok} \\
 \midrule
-0 & Novice Mid & Novice & 21 & 1.9\% & 0.0\% \\
-1 & Novice High & Novice & 52 & 4.8\% & 0.0\% \\
-2 & Intermediate Low & Intermediate & 74 & 6.8\% & 0.0\% \\
-3 & Intermediate Mid & Intermediate & 363 & 33.2\% & 4.1\% \\
-4 & Intermediate High & Intermediate & 257 & 23.5\% & 5.5\% \\
-5 & Advanced Low & Advanced & 200 & 18.3\% & 11.0\% \\
-6 & Advanced Mid & Advanced & 113 & 10.3\% & 13.3\% \\
-7 & Advanced High & Advanced & 12 & 1.1\% & 33.3\% \\
+0 & Novice Mid & Nov. & 21 & 1.9\% & 0.0\% \\
+1 & Novice High & Nov. & 52 & 4.8\% & 0.0\% \\
+2 & Intermediate Low & Int. & 74 & 6.8\% & 0.0\% \\
+3 & Intermediate Mid & Int. & 363 & 33.2\% & 4.1\% \\
+4 & Intermediate High & Int. & 257 & 23.5\% & 5.5\% \\
+5 & Advanced Low & Adv. & 200 & 18.3\% & 11.0\% \\
+6 & Advanced Mid & Adv. & 113 & 10.3\% & 13.3\% \\
+7 & Advanced High & Adv. & 12 & 1.1\% & 33.3\% \\
 \midrule
 \multicolumn{3}{l}{\textbf{Total} (238 students, 414 exams)} & \textbf{1092} & \textbf{100.0\%} & 6.4\% \\
 \bottomrule
-\end{tabular}
-\caption{Cleaned Middlebury Russian L2 dataset distribution (8 observed ACTFL levels; zero duplicate/standardized twins).}
+\end{tabular}%
+}
+\caption{Middlebury Russian L2 corpus distribution across the eight observed ACTFL proficiency levels and XLM-R $>$512-token truncation rates.}
 \label{tab:dataset}
 \end{table}

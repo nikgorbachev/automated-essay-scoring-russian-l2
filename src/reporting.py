@@ -237,15 +237,17 @@ def export_all_latex_tables(
         lines = [
             "\\begin{table}[t]",
             "\\centering",
-            "\\small",
+            "\\footnotesize",
+            "\\setlength{\\tabcolsep}{3.5pt}",
+            "\\resizebox{\\columnwidth}{!}{%",
             "\\begin{tabular}{rllrr" + ("r" if xlmr_tok else "") + "}",
             "\\toprule",
-            "\\textbf{ID} & \\textbf{ACTFL Level} & \\textbf{Band} & \\textbf{Count} & \\textbf{Share}"
+            "\\textbf{ID} & \\textbf{ACTFL Level} & \\textbf{Band} & \\textbf{N} & \\textbf{Share}"
             + (" & \\textbf{$>$512 tok}" if xlmr_tok else "")
             + " \\\\",
             "\\midrule",
         ]
-        band_for = {0: "Novice", 1: "Novice", 2: "Intermediate", 3: "Intermediate", 4: "Intermediate", 5: "Advanced", 6: "Advanced", 7: "Advanced"}
+        band_for = {0: "Nov.", 1: "Nov.", 2: "Int.", 3: "Int.", 4: "Int.", 5: "Adv.", 6: "Adv.", 7: "Adv."}
         for k in range(NUM_CLASSES):
             cnt = int(dist.get(str(k), dist.get(k, 0)))
             pct = 100.0 * cnt / max(total, 1)
@@ -260,8 +262,9 @@ def export_all_latex_tables(
             "\\midrule",
             f"\\multicolumn{{3}}{{l}}{{\\textbf{{Total}} ({ds['n_unique_students']} students, {ds['n_unique_exams']} exams)}} & \\textbf{{{total}}} & \\textbf{{100.0\\%}}{tot_extra} \\\\",
             "\\bottomrule",
-            "\\end{tabular}",
-            "\\caption{Cleaned Middlebury Russian L2 dataset distribution (8 observed ACTFL levels; zero duplicate/standardized twins).}",
+            "\\end{tabular}%",
+            "}",
+            "\\caption{Middlebury Russian L2 corpus distribution across the eight observed ACTFL proficiency levels and XLM-R $>$512-token truncation rates.}",
             "\\label{tab:dataset}",
             "\\end{table}",
         ])
@@ -365,10 +368,14 @@ def export_all_latex_tables(
         exam_f = bd.get("exam_level_oof", {}).get("fine_8class")
         exam_c = bd.get("exam_level_oof", {}).get("coarse_3band")
 
+        pretty_map = {m: p for m, _, p in MODEL_CATALOG}
+        best_pretty = _tex_escape(pretty_map.get(best_name, best_name))
         lines = [
             "\\begin{table}[t]",
             "\\centering",
-            "\\small",
+            "\\footnotesize",
+            "\\setlength{\\tabcolsep}{3.5pt}",
+            "\\resizebox{\\columnwidth}{!}{%",
             "\\begin{tabular}{lccccc}",
             "\\toprule",
             "\\textbf{Evaluation Level} & \\textbf{N} & \\textbf{Acc} & \\textbf{QWK} & \\textbf{MAE} & \\textbf{RMSE} \\\\",
@@ -381,8 +388,9 @@ def export_all_latex_tables(
             lines.append(f"Exam Holistic (3 Band) & {exam_c['n']} & {100*exam_c['accuracy']:.1f}\\% & {exam_c['qwk']:.3f} & {exam_c['mae']:.3f} & {exam_c['rmse']:.3f} \\\\")
         lines.extend([
             "\\bottomrule",
-            "\\end{tabular}",
-            f"\\caption{{Verified OOF granularity evaluation for best system (\\texttt{{{_tex_escape(best_name)}}}) using true ACTFL bands (Novice \\{{0,1\\}}, Intermediate \\{{2,3,4\\}}, Advanced \\{{5,6,7\\}}).}}",
+            "\\end{tabular}%",
+            "}",
+            f"\\caption{{Verified OOF granularity evaluation for our best system ({best_pretty}) using true ACTFL bands (Novice \\{{0,1\\}}, Intermediate \\{{2,3,4\\}}, Advanced \\{{5,6,7\\}}).}}",
             "\\label{tab:granularity}",
             "\\end{table}",
         ])

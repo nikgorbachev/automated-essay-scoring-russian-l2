@@ -17,7 +17,8 @@
 \title{Calibrating Ordinal Inductive Bias for Low-Resource Russian L2\\
 Automated Essay Scoring}
 
-\author{Anonymous Submission}
+% For supervisor review, list real author(s); switch to "Anonymous Submission" before double-blind venue submission.
+\author{Nikolai Gorbachev}
 \date{}
 
 \begin{document}
@@ -44,7 +45,7 @@ In this study, we systematically investigate low-resource Russian L2 AES on an a
 
 Our work makes four contributions:
 \begin{itemize}
-  \item \textbf{Leak-Free Benchmark \& Data Hygiene Audit:} We audit raw Middlebury writing archives, removing duplicate/standardized twins, fixing encoding and XML transcription artifacts, and establishing a strictly leak-free 5-fold nested \texttt{StratifiedGroupKFold} benchmark ($N{=}1{,}092$, 238 learners, 414 exams) with student-cluster bootstrap significance testing.
+  \item \textbf{Leak-Free Russian L2 AES Benchmark:} We establish a clean, learner-grouped 5-fold nested \texttt{StratifiedGroupKFold} benchmark on Middlebury Russian L2 writing ($N{=}1{,}092$, 238 learners, 414 exams) with zero student overlap across folds and student-cluster bootstrap significance testing.
   \item \textbf{Diagnosis and Fix of the Frozen-Threshold Pitfall:} We uncover why naive fine-tuning of Transformer-CORAL under uniform low learning rates freezes cumulative bias parameters near zero—explaining bimodal tail collapse under threshold decoding and degraded MAE—and introduce a simple empirical log-odds initialization plus differential head learning-rate calibration that resolves it across both XLM-R and ruBERT.
   \item \textbf{Controlled 59-Model Empirical Comparison:} We compare multilingual \texttt{xlm-roberta-base} against Russian monolingual \texttt{DeepPavlov/rubert-base-cased}, quantify 512-token truncation disparities, run a strict length-confounding ablation, and contrast unconfounded feature fusion with cross-backbone ensembling.
   \item \textbf{Institutional Two-Track Deployment Framework:} Bridging NLP and language assessment, we demonstrate holistic exam-level placement accuracy ($84.5\%$ three-band; $\text{QWK}{=}0.845$) and propose pairing a calibrated neural \emph{Evaluator} with an explainable linguistic-feature \emph{Tutor}.
@@ -62,21 +63,15 @@ Neural AES progressed from recurrent architectures \citep{taghipour2016} to fine
 \paragraph{Ordinal Regression for Proficiency Scales.}
 Although educational scales such as ACTFL \citep{actfl2012} and CEFR are inherently ordinal with non-equidistant intervals, most Transformer AES studies still optimize MSE or nominal CE \citep{wang2022bert,li2024}. \citet{cao2020coral} proposed CORAL, guaranteeing rank consistency across $K{-}1$ binary cumulative tasks via shared projection weights and rank-specific bias thresholds. \citet{shi2023corn} introduced CORN, relaxing weight sharing via conditional probability subsets and the chain rule. Despite theoretical appeal, applying CORAL/CORN atop low-learning-rate fine-tuned Transformers introduces a largely overlooked optimization bottleneck for bias thresholds that we characterize and resolve in Section~\ref{sec:calibration}.
 
-\section{Dataset, Audit, and Evaluation Protocol}
+\section{Dataset and Evaluation Protocol}
 \label{sec:dataset}
 
-\subsection{Corpus and Data Hygiene Audit}
-We evaluate authentic Russian L2 writing collected across four summer immersion cohorts (2017--2020) at the Middlebury Russian School \citep{merrill2021}. Learners completed multi-prompt writing exams at program Entrance (531 essays) and Exit (561 essays); trained instructors assigned one holistic ACTFL proficiency rating per exam sitting \citep{actfl2012}. Eight ordinal levels appear in the dataset: \textbf{0} Novice Mid (NM) through \textbf{7} Advanced High (AH). Neither Novice Low nor Superior is present (a single Superior exam was excluded during standardization). True coarse ACTFL major bands map strictly to \textbf{Novice} $\{0,1\}$ (73 essays, 6.7\%), \textbf{Intermediate} $\{2,3,4\}$ (694 essays, 63.6\%), and \textbf{Advanced} $\{5,6,7\}$ (325 essays, 29.8\%).
+\subsection{Corpus and Preprocessing}
+We evaluate authentic Russian L2 writing collected across four summer immersion cohorts (2017--2020) at the Middlebury Russian School \citep{merrill2021}. Learners completed multi-prompt writing exams at program Entrance (531 essays) and Exit (561 essays); trained instructors assigned one holistic ACTFL proficiency rating per exam sitting \citep{actfl2012}. Eight ordinal levels appear in the corpus: \textbf{0} Novice Mid (NM) through \textbf{7} Advanced High (AH); neither Novice Low nor Superior is represented (one Superior exam was excluded during score standardization). True coarse ACTFL major bands map strictly to \textbf{Novice} $\{0,1\}$ (73 essays, 6.7\%), \textbf{Intermediate} $\{2,3,4\}$ (694 essays, 63.6\%), and \textbf{Advanced} $\{5,6,7\}$ (325 essays, 29.8\%).
 
-A forensic audit of the raw institutional archive (1{,}255 raw text files across 472 spreadsheet entries) uncovered four preprocessing pitfalls that would severely bias naive ingestion:
-\begin{enumerate}
-  \item \textbf{Near-Duplicate Folder Leakage:} 112 non-original files resided in auxiliary standardization/heritage subdirectories, including 84 \texttt{/TO STANDARDIZE/} files that are near-duplicate twins (median character similarity 0.961) of essays already present in \texttt{/Original\_Writing/} for the same student, year, test, and prompt, plus 6 heritage duplicates. Excluding these eliminates direct cross-fold leakage and prevents artificial inflation of rare tails.
-  \item \textbf{Score Parsing Recovery:} Twelve valid exam scores containing formatting variants (e.g., \texttt{1+}, \texttt{1.9 +}, \texttt{2.0.}) previously mapped to \texttt{NaN} and were recovered systematically.
-  \item \textbf{Encoding \& XML Transcription Hygiene:} Seven essays encoded in UTF-16 LE were decoded cleanly (zero residual null bytes), and 25{,}109 Middlebury XML transcription tags (e.g., \texttt{<corrected>}, \texttt{<deleted>}, \texttt{<inserted>}, \texttt{<latincharacter>}, \texttt{[unclear]}, and transcriber headers) were stripped across 1{,}002 essays while strictly preserving authentic learner Russian orthography and morphology.
-  \item \textbf{Stub Responses:} Fourteen essays contain fewer than 10 words (minimum 3 words, mostly optional final prompts) yet inherit the sitting's holistic exam score. We retain them in the primary benchmark for ecological validity while flagging \texttt{is\_stub} for sensitivity checks and error auditing.
-\end{enumerate}
+To ensure a leak-free and faithful learner-text corpus, we retain only original writing submissions (excluding auxiliary standardized copies and duplicate records), normalize character encodings, and strip Middlebury XML transcription markup (e.g., editorial tags and transcriber annotations) while strictly preserving authentic learner Russian orthography and morphology. Fourteen very brief responses ($<10$ words, mostly optional final prompts inheriting the sitting's holistic score) are retained for ecological validity and flagged (\texttt{is\_stub}) for sensitivity and error analysis.
 
-The verified corpus comprises \textbf{$N{=}1{,}092$ clean essays} written by \textbf{238 unique students} across \textbf{414 exam sittings} (2017: 79, 2018: 116, 2019: 613, 2020: 284; median essay length 150 words, mean 162.6, range 3--622). Table~\ref{tab:dataset} and Figure~\ref{fig:dataset} summarize the class imbalance and subword token lengths. Under a 512-token cutoff, \texttt{xlm-roberta-base} truncates 6.41\% of essays overall (70/1{,}092) and \textbf{33.3\%} of Advanced High essays, whereas \texttt{DeepPavlov/rubert-base-cased} halves truncation to 3.11\% overall (34/1{,}092) and \textbf{8.3\%} at Advanced High due to its Russian-specialized subword vocabulary (median 212 vs.\ 241 tokens).
+The resulting corpus comprises \textbf{$N{=}1{,}092$ essays} written by \textbf{238 unique students} across \textbf{414 exam sittings} (2017: 79, 2018: 116, 2019: 613, 2020: 284; median essay length 150 words, mean 162.6, range 3--622). Table~\ref{tab:dataset} and Figure~\ref{fig:dataset} summarize the class imbalance and subword token lengths. Under a 512-token cutoff, \texttt{xlm-roberta-base} truncates 6.41\% of essays overall (70/1{,}092) and \textbf{33.3\%} of Advanced High essays, whereas \texttt{DeepPavlov/rubert-base-cased} halves truncation to 3.11\% overall (34/1{,}092) and \textbf{8.3\%} at Advanced High due to its Russian-specialized subword vocabulary (median 212 vs.\ 241 tokens).
 
 \input{tables/tab_dataset}
 
@@ -192,8 +187,10 @@ Table~\ref{tab:calibration} and Table~\ref{tab:deep_and_fusion} demonstrate the 
 
 \begin{table*}[t]
 \centering
-\small
-\begin{tabular}{lccccccccc}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcccccccc}
 \toprule
 \textbf{Model} & \textbf{Mode} & \textbf{Learned Bias Range} & \textbf{Exp.\ QWK} & \textbf{Exp.\ MAE} & \textbf{Thr0.5 QWK} & \textbf{Thr0.5 MAE} & \textbf{Rec$_0$ (Thr)} & \textbf{Rec$_7$ (Thr)} \\
 \midrule
@@ -204,7 +201,8 @@ ruBERT CORAL & Calibrated & $[+4.433, -5.291]$ & 0.813 & 0.567 & 0.803 & 0.609 &
 ruBERT CORN & Naive & unconstrained & 0.773 & 0.572 & 0.807 & 0.543 & 0.0\% & 0.0\% \\
 ruBERT CORN & Calibrated & $[+3.896, -2.560]$ & 0.802 & 0.552 & 0.805 & \textbf{0.538} & 0.0\% & 0.0\% \\
 \bottomrule
-\end{tabular}
+\end{tabular}%
+}
 \caption{Pooled OOF diagnosis of the Frozen-Threshold Pitfall and calibration fix across decoders (Exp.\ = expected rank; Thr0.5 = $0.5$-thresholding). *Naive Thr0.5 tail recalls reflect total bimodal collapse (0\% recall on intermediate classes 1--6).}
 \label{tab:calibration}
 \end{table*}
