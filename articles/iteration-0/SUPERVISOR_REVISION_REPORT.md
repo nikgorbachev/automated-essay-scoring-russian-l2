@@ -1,6 +1,5 @@
 # Thesis-to-Article Revision Report (`iteration-0`)
 
-**Prepared for:** Prof. Mikhail Kopotev (and thesis supervision team)  
 **Scope:** Complete mapping of bug fixes, methodological upgrades, and new empirical results moving from the defended M.Sc. thesis (*Automated Essay Scoring for L2 Russian*, 2026) and the initial `main.tex` draft to the updated Overleaf manuscript (`articles/iteration-0/main.tex`).
 
 ---
@@ -13,7 +12,6 @@ All issues have now been fixed in a unified, unit-tested codebase (`59` verified
 
 - **Zero-leakage unseen-student scoring:** Best single model reaches **QWK = 0.817** (`XLM-R + Calibrated CORAL`); best overall system (**Late Fusion of Calibrated XLM-R + Russian monolingual ruBERT**) reaches **QWK = 0.832 ± 0.009** ($p = 0.0010$ vs. single model), **95.2% within $\pm 1$ ACTFL sublevel**, only **2 catastrophic errors ($|\text{err}| \ge 3$)** out of 1,092 essays, **0 Novice$\leftrightarrow$Advanced errors**, and **Exam-Sitting Holistic QWK = 0.845** (**84.5%** three-band accuracy across 414 exams).
 - **Root cause of the thesis's bimodal confusion matrix solved:** We diagnosed and fixed the **Frozen-Threshold Pitfall** in Transformer-CORAL, rescuing `0.5`-threshold decoding from bimodal collapse (`QWK 0.443 → 0.814`) and raising verified 3-band accuracy from the thesis's broken `61.4%` to **80.6% per essay** and **84.5% per exam sitting**.
-- **Voice preserved:** The updated Overleaf draft keeps the original title, Introduction ("Intermediate Plateau" framing), Related Work, and Discussion structure while replacing every erroneous table/figure/citation with programmatically verified outputs.
 
 ---
 
@@ -23,7 +21,7 @@ All issues have now been fixed in a unified, unit-tested codebase (`59` verified
 
 | # | Thesis / Early Draft Location | Issue Identified | Fix Applied & Verified Impact |
 |---|---|---|---|
-| **1.1** | Thesis Ch. 3 (`N = 1,138`); `01_preprocessing` | Raw folder ingestion pulled in **84 `/TO STANDARDIZE/` near-duplicate copies** (median similarity `0.961`) and **6 `/Heritage students/` duplicates** of essays already in `/Original_Writing/`, causing cross-fold near-duplicate leakage and inflating rare tails (`NM 21→36`, `AH 12→19`). | Retained strictly original submissions; fixed 12 previously dropped score formatting variants (e.g., `1+`, `1.9 +`, `2.0.`); decoded 7 UTF-16 LE files cleanly; stripped 25,109 XML transcription markup tags while preserving authentic learner Russian spelling/grammar; flagged 14 `<10`-word stubs (`is_stub`). Final clean cohort: **`N = 1,092` essays, `238` students, `414` exam sittings**. |
+| **1.1** | Thesis Ch. 3 (`N = 1,138`); `01_preprocessing` | Raw folder ingestion pulled in **84 `/TO STANDARDIZE/` near-duplicate copies** (median similarity `0.961`) and **6 `/Heritage students/` standardized copies** of essays already present in `/Original_Writing/`, causing cross-fold near-duplicate leakage and inflating rare tails (`NM 21→36`, `AH 12→19`). | Rebuilt directly from `/raw/` retaining strictly the four `/Original_Writing/` folders (excluding `/TO STANDARDIZE/` and `/Heritage students/` duplicate subfolders entirely); fixed 12 previously dropped score formatting variants (e.g., `1+`, `1.9 +`, `2.0.`); decoded 7 UTF-16 LE files cleanly; stripped 25,109 XML transcription markup tags while preserving authentic learner Russian spelling/grammar; flagged 14 `<10`-word stubs (`is_stub`). Final clean cohort: **`N = 1,092` essays, `238` students, `414` exam sittings**. |
 | **1.2** | Thesis Ch. 5 & Ch. 7 (`StratifiedKFold`, essay-level) | Most learners wrote 3–4 prompts per exam sitting (sharing 1 holistic ACTFL score), and 10 learners appeared in 2 years. Essay-level `StratifiedKFold` leaked learner identity across train/test splits, inflating QWK by `~+0.05`. | Switched to **5-fold nested `StratifiedGroupKFold` grouped strictly by `Student_ID` across all years** (zero student overlap verified programmatically). Added an **inner group-stratified dev split** (`~16.7%` of outer train) for all tuning, early stopping, and fusion weight selection; outer test folds remain completely untouched. |
 | **1.3** | Thesis Ch. 3 & Ch. 7 (label slips, e.g., p. 82) | Occasional slips referred to Label `0` as "Novice Low", Label `7` as "Superior", or coarse bands as `0–2 / 3–5 / 6–7`. | Enforced exact ACTFL labels everywhere (`0 = Novice Mid` … `7 = Advanced High`; true 3-band split: Novice `{0,1}`, Intermediate `{2,3,4}`, Advanced `{5,6,7}`). |
 
