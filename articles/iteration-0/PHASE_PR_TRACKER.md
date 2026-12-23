@@ -26,7 +26,7 @@ The cleaned `iteration-0` experiments support two complementary article angles:
 | **PR #4 (Phase 4)** | `bugfix/iter0-phase4-hybrid-fusion` | `bugfix/iteration-0-thesis-fixed` | Fix Early Fusion (`CoralLoss()` batch-mean + matched LR & `Dropout(0.1)`, scaler fit on inner-train only, fold resume); fix Late Fusion (zero re-training on saved `oof_dev` & `oof` preds, tune $\alpha$ strictly on inner-dev + paired/cluster bootstrap vs standalone Deep) | **MERGED** |
 | **PR #5 (Phase 5)** | `bugfix/iter0-phase5-eval-plots` | `bugfix/iteration-0-thesis-fixed` | Master `src/reporting.py` + `07_visualizations/evaluate_and_plot_all.ipynb` + `notebooks/run_all_iteration0_colab.ipynb`: auto-generate all 5 LaTeX tables (`mean ± std` + 10k cluster bootstrap $p$-values), all 5 publication figures (class+token dist, CORAL thresholds+CORN weights, verified 8×8 & 3-band CMs with `assert_cm_matches_metrics`, leaderboard with error bars, 5-fold learning curves), anonymized severe-error audit, and PII-free Colab export zip | **MERGED** |
 | **PR #5.1 (Phase 5.1)** | `bugfix/iter0-phase5.1-calibrated-coral` | `bugfix/iteration-0-thesis-fixed` | Fix the **Frozen-Threshold Pitfall** discovered in Run 1 (`coral_bias` frozen at `±0.002` under global `lr=1e-5` -> `Thr0.5 QWK=0.44`): add empirical `inner_train` log-odds bias init + differential LR (`backbone=1e-5`, `head_weight=2e-4`, `head_bias=5e-3`, 0 weight decay on biases) + native `threshold_0.5` decode for CORN + cosmetic polish on `fig1`/`fig2`/`fig4` + fast 20-min runner `notebooks/run_phase5_1_calibrated_coral_colab.ipynb` | **MERGED** |
-| **PR #6 (Phase 6)** | `bugfix/iter0-phase6-article-rewrite` | `bugfix/iteration-0-thesis-fixed` | Rewrite `articles/iteration-0/main.tex` in ACL/BEA two-column style + verified `references.bib`, embed Phase 5 tables & figures, remove all fabricated rows/claims/placeholders, add Limitations & Ethics/Privacy statements, verify clean compilation | PENDING |
+| **PR #6 (Phase 6)** | `bugfix/iter0-phase6-article-rewrite` | `bugfix/iteration-0-thesis-fixed` | Rewrite `articles/iteration-0/main.tex` in ACL/BEA two-column style + verified `references.bib`, embed Phase 5/5.1 tables & figures, document Frozen-Threshold Pitfall + Calibration & Two-Track Evaluator/Tutor framework, remove all fabricated rows/claims/placeholders, add Limitations & Ethics/Privacy statements | **MERGED** |
 
 ---
 
@@ -42,16 +42,16 @@ The cleaned `iteration-0` experiments support two complementary article angles:
 ### PR #2 (`bugfix/iter0-phase2-features-baselines`)
 - [x] All baselines consume canonical `splits_5fold_group.csv` and save both outer-test OOF and inner-dev predictions via `src/eval_utils.py`.
 - [x] Symmetric Feature-19, Feature-24, and Feature-24+Length pipelines for Ridge (L2), LogReg (CE), Feature-CORAL, Feature-CORN (linear & 2-layer MLP) implemented in `src/tabular_models.py` + notebooks.
-- [x] Length-only baseline (`QWK = 0.5625 ± 0.0350`, `0.5722` w/o stubs), Dummy baselines (verified locally), `TF-IDF (word+char) + Ridge/CORAL`, and `LightGBM` (regression + cumulative ordinal) implemented; full Colab execution pending GPU/Colab run (`run_all_phase2_colab.ipynb`).
+- [x] Length-only baseline (`QWK = 0.5625 ± 0.0350`, `0.5722` w/o stubs), Dummy baselines, `TF-IDF (word+char) + Ridge/CORAL`, and `LightGBM` (regression + cumulative ordinal) implemented and verified on Colab (`results/metrics/`).
 
 ### PR #3 (`bugfix/iter0-phase3-deep-models`)
 - [x] `xlm-roberta-base` and `DeepPavlov/rubert-base-cased` implemented in `src/deep_models.py` on identical outer/inner group splits across MSE, CE, CORAL, CORN heads (with explicit `Dropout(0.1)` and Colab fold-level resume).
 - [x] Early stopping (and optional `{1e-5, 2e-5}` LR tuning) strictly on `inner_dev`; OOF predictions, inner-dev predictions, raw logits/probs, and epoch learning curves saved directly from untouched `outer_test`.
-- [x] `verify_state_dict_roundtrip()` (`coral_bias` integrity guard) + `assert_cm_matches_metrics()` enforced; both `expected_rank` (`round(sum(probs))`) and `threshold_0.5` (`sum(probs > 0.5)`) decodings logged; GPU execution pending Colab run (`run_all_phase3_colab.ipynb`).
+- [x] `verify_state_dict_roundtrip()` (`coral_bias` integrity guard) + `assert_cm_matches_metrics()` enforced; both `expected_rank` (`round(sum(probs))`) and `threshold_0.5` (`sum(probs > 0.5)`) decodings logged and verified on Colab (`results/metrics/`).
 
 ### PR #4 (`bugfix/iter0-phase4-hybrid-fusion`)
 - [x] Early Fusion (`src/fusion.py` + `early_fusion_coral_coral.ipynb`) uses identical batch-mean `CoralLoss`, `Dropout(0.1)`, matched LR, `coral_bias` roundtrip check, and `inner_train`-only Z-score scaling (safe on constant `smog`).
-- [x] Late Fusion (`src/fusion.py` + `late_fusion_coral_corn.ipynb` + `run_all_phase4_colab.ipynb`) uses saved `oof_dev` & `oof` predictions of standalone Phase 2/3 models, tunes $\alpha$ strictly on `inner_dev` (with continuous-MAE tie-breaking), and computes paired & student-cluster bootstrap $p$-values; execution pending Colab run.
+- [x] Late Fusion (`src/fusion.py` + `late_fusion_coral_corn.ipynb` + `run_all_phase4_colab.ipynb`) uses saved `oof_dev` & `oof` predictions of standalone Phase 2/3/5.1 models, tunes $\alpha$ strictly on `inner_dev` (with continuous-MAE tie-breaking), and computes paired & student-cluster bootstrap $p$-values (executed & verified).
 
 ### PR #5 (`bugfix/iter0-phase5-eval-plots`)
 - [x] Zero hardcoded metrics across all visualization notebooks; every LaTeX table (`tab_dataset`, `tab_feature_baselines`, `tab_deep_and_fusion`, `tab_granularity`, `tab_significance`) and publication figure (`fig1`–`fig5`) generated directly from `results/metrics/*.json` & `results/oof/*.csv` via `src/reporting.py`.
@@ -59,5 +59,5 @@ The cleaned `iteration-0` experiments support two complementary article angles:
 - [x] Paired essay-level & student-cluster bootstrap (10,000 resamples) suite implemented + master one-click Colab runner (`notebooks/run_all_iteration0_colab.ipynb`) ready to execute Phases 2 → 5 and zip PII-free outputs.
 
 ### PR #6 (`bugfix/iter0-phase6-article-rewrite`)
-- [ ] Clean ACL/BEA two-column `main.tex` + verified `references.bib` (zero hallucinated venues/authors).
-- [ ] Zero fabricated numbers or architecture claims; includes Limitations & Ethics/Data Privacy sections.
+- [x] Clean ACL/BEA two-column `articles/iteration-0/main.tex` + verified `articles/iteration-0/references.bib` (zero hallucinated venues/authors).
+- [x] Zero fabricated numbers or architecture claims; embeds all 5 verified LaTeX tables + 5 figures + calibration ablation table; includes Limitations & Ethics/Data Privacy sections.

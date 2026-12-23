@@ -27,9 +27,40 @@ This file preserves verified facts, known bugs, thesis-vs-code discrepancies, an
 
 ---
 
-## 2. Verified Ground-Truth Dataset & Results (`N = 1,138`)
+## 2. Verified Ground-Truth Dataset & Results
 
-Always treat **`notebooks/` executed outputs** as ground truth over secondary summaries in `main.tex` or mismatched thesis tables.
+### 2.1 Final Bug-Fixed, Leak-Free `iteration-0` Benchmark (`N = 1,092`, 59 Models — AUTHORITATIVE)
+
+All numbers below come directly from verified `results/metrics/*.json`, `results/oof/*.csv`, and `results/significance_tests.json` (zero `Student_ID` overlap across 5 nested `StratifiedGroupKFold` folds; every model passed `assert_cm_matches_metrics()`).
+
+- **Cleaned Cohort:** `N = 1,092` essays from **238 unique students** across **414 exam sittings** (2017: 79, 2018: 116, 2019: 613, 2020: 284; Entrance 531, Exit 561; 7 UTF-16 LE rescued; 25,109 XML tags stripped across 1,002 essays; 14 `<10`-word stubs flagged).
+- **8 Observed ACTFL Classes:** `0` NM: 21 (1.9%), `1` NH: 52 (4.8%), `2` IL: 74 (6.8%), `3` IM: 363 (33.2%), `4` IH: 257 (23.5%), `5` AL: 200 (18.3%), `6` AM: 113 (10.3%), `7` AH: 12 (1.1%, 4 students). True 3-band split: Novice `{0,1}` 73 (6.7%), Intermediate `{2,3,4}` 694 (63.6%), Advanced `{5,6,7}` 325 (29.8%).
+- **512-Token Truncation:** `xlm-roberta-base`: 6.41% overall (33.3% at Level 7); `DeepPavlov/rubert-base-cased`: 3.11% overall (8.3% at Level 7).
+
+| Model | QWK (5-fold) | MAE | RMSE | Acc | 3-Band Acc | Exam QWK | Exam 3B Acc |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Length-Only Ridge | `0.563 ± 0.035` | `0.807` | `1.113` | `38.0%` | `72.2%` | `0.586` | `75.4%` |
+| TF-IDF Word+Char Ridge | `0.749 ± 0.019` | `0.598` | `0.880` | `46.6%` | `78.3%` | `0.771` | — |
+| Feature-24 Ridge (MSE) | `0.755 ± 0.015` | `0.627` | `0.895` | `45.4%` | `75.9%` | `0.787` | `80.0%` |
+| Feature-24 CORAL (Linear) | `0.753 ± 0.025` | `0.652` | `0.914` | `43.7%` | `76.5%` | `0.792` | `81.2%` |
+| Feature-24+Len Ridge | `0.772 ± 0.014` | `0.598` | `0.866` | — | `78.0%` | `0.801` | — |
+| LightGBM Reg / Ord (24) | `0.731 / 0.722` | `0.668 / 0.634` | `0.935 / 0.914` | — | `75.5% / 76.6%` | `0.788 / 0.763` | — |
+| XLM-R + MSE / CE | `0.804 / 0.809` | `0.592 / 0.547` | `0.871 / 0.839` | `48.8% / 52.6%` | `78.5% / 81.7%` | `0.832 / 0.832` | `82.9% / 84.3%` |
+| XLM-R + CORAL (Naive → **Cal.**) | `0.808` → **`0.817`** | `0.606` → `0.577` | `0.883` → `0.857` | `47.5%` → `49.8%` | `78.2%` → `79.7%` | `0.825` → `0.834` | `80.7%` → `82.9%` |
+| ruBERT + MSE / CE | `0.810 / 0.801` | `0.558 / 0.549` | `0.833 / 0.836` | `50.6% / 51.9%` | `80.7% / 81.0%` | `0.832 / 0.827` | `84.5% / 84.1%` |
+| ruBERT + CORN (Naive → **Cal.**) | `0.773` → `0.806` | `0.572` → **`0.538`** | `0.835` → **`0.827`** | `48.8%` → **`52.8%`** | `81.0%` → **`81.7%`** | `0.790` → `0.824` | — |
+| ruBERT + CORAL (Naive → **Cal.**) | `0.801` → **`0.812`** | `0.583` → `0.567` | `0.856` → `0.834` | `48.4%` → `49.2%` | `78.8%` → `79.7%` | `0.831` → `0.835` | `82.1%` → `82.9%` |
+| Early Fusion XLM-R+24 CORAL Cal. | `0.812 ± 0.019` | `0.557` | `0.847` | `51.8%` | `79.7%` | `0.829` | `82.6%` |
+| **Late Fusion (XLM-R + ruBERT Cal.)** | **`0.832 ± 0.009`** | `0.546` | **`0.808`** | `50.5%` | `80.6%` | **`0.845`** | **`84.5%`** |
+
+- **Key Statistical Findings (10,000-resample student-cluster bootstrap):**
+  - Transformers vs. all tabular/TF-IDF/length baselines: $p < 0.0001$.
+  - **Frozen-Threshold Pitfall Fixed:** Naive CORAL `coral_bias` froze at `±0.002` (`threshold_0.5 QWK = 0.443`, `MAE = 2.556`); empirical `inner_train` log-odds init + differential head LR (`backbone=1e-5`, `head_w=2e-4`, `head_b=5e-3`, 0 WD on biases) expanded thresholds to `[-4.17..+5.05]` (XLM-R) / `[-4.43..+5.29]` (ruBERT), lifting `threshold_0.5` to `0.814`/`0.803` QWK (+0.37) and recovering tail recall (Class 0: `38.1%`, Class 7: `8.3%`).
+  - Cross-Backbone Calibrated Ensemble (`XLM-R + ruBERT Cal.`) significantly beats standalone `XLM-R CORAL Cal.` on BOTH QWK (`+0.0152`, $p = 0.0010$) and MAE (`-0.0311`, $p = 0.0076$), with **95.24% within ±1 level**, only **2 catastrophic errors (`|err| ≥ 3`)**, and **0 Novice↔Advanced errors**.
+
+### 2.2 Legacy Thesis Numbers (`N = 1,138`, Pre-Bugfix — Historical Reference Only)
+
+Always treat **`results/metrics/*.json`** (`N = 1,092`, Section 2.1) as authoritative over legacy thesis notebooks (`N = 1,138`) below.
 
 ### Dataset (`N = 1,138`, Middlebury Russian School 2017–2020, 8 ACTFL Classes)
 - `0` Novice Mid: 36 (3.2%)
@@ -90,7 +121,9 @@ Always treat **`notebooks/` executed outputs** as ground truth over secondary su
    - **Line 59:** Remove `WHAT ELSE???`; fix `scarsity` → `scarcity`.
 3. **Citation Traps (Verify Before Citing):**
    - **CORAL:** Cao, Mirjalili, & Raschka (2020), *Pattern Recognition Letters*, 140:325–331 (NOT NeurIPS).
-   - **CORN:** Shi, Cao, & Raschka (2023), *"Deep neural networks for rank-consistent ordinal regression based on conditional probabilities"*, *Pattern Recognition Letters*, 167:44–51 (arXiv:2111.08851, 2021) — NOT "Cao et al. 2020 NeurIPS" and NOT "Pattern Recognition 113:107809".
+   - **CORN:** Shi, Cao, & Raschka (2023), *"Deep Neural Networks for Rank-Consistent Ordinal Regression Based on Conditional Probabilities"*, *Pattern Analysis and Applications*, 26(3):941–955 (arXiv:2111.08851, 2021) — NOT "Cao et al. 2020 NeurIPS" and NOT *Pattern Recognition Letters*.
+   - **Kopotev et al. (2025):** *International Journal of Bilingualism*, **29(2)**:439–455 (NOT `9(2)`).
+   - **Misgna et al. (2025):** *Artificial Intelligence Review*, 58, Article 36 (`10.1007/s10462-024-11017-5`).
    - **LanguageTool:** Daniel Naber (NOT Eric Nyberg).
    - **ARI:** Senter & Smith (1967) (NOT Kolak et al. 1990).
    - **Wang et al. (2022):** Published at **NAACL 2022**, pp. 3418–3429 (prefer proceedings over arXiv).
@@ -106,9 +139,10 @@ When implementing new experiments on the expanded dataset (`iteration-1`) and 20
 2. **Zero validation leakage:** Use an inner dev split (nested CV) for early stopping, LR selection, and Late Fusion $\alpha$ tuning; evaluate strictly on the untouched outer fold.
 3. **Save OOF predictions for every model:** Compute confusion matrices, coarse 3-band metrics (`{0,1}`, `{2,3,4}`, `{5,6,7}`), Macro-F1, per-class F1, and **paired bootstrap significance tests** directly from saved OOF predictions (and assert CM metrics == logged CV metrics!).
 4. **Resolve length confounding:** Add a length-only baseline, a `Feature-24 + Length` ablation, and report subword token-length statistics (% essays > 512 tokens).
-5. **Required additional baselines (`iteration-1`):**
+5. **Always calibrate ordinal Transformer heads (Frozen-Threshold Rule):** Never fine-tune zero-initialized CORAL/CORN heads under uniform low Transformer LR (`1e-5`). Always initialize biases from fold-specific `inner_train` empirical log-odds (Laplace $\epsilon=0.5$) and use differential AdamW LRs (`backbone=1e-5`, `head_weight=2e-4`, `head_bias=5e-3`, zero weight decay on biases & LayerNorm).
+6. **Required additional baselines (`iteration-1`):**
    - `LightGBM` / `CatBoost` on tabular features (non-linear feature baseline)
    - `TF-IDF (word + char n-grams) + Ridge / CORAL`
    - Russian monolingual Transformer (`DeepPavlov/rubert-base-cased` and/or `ai-forever/ruRoberta-large`) + `mDeBERTa-v3-base`
    - Fair Early Fusion (`CoralLoss()`, `lr=1e-5`) and fair Late Fusion (directly on saved OOF preds of best Deep CORAL + best Feature model)
-6. **2026 expansion (`iteration-2`):** Long-context multilingual encoders (no 512 truncation), zero/few-shot rubric-prompted LLMs, and LoRA/QLoRA fine-tuned open-weight LLMs with a CORAL head (plus any user-specified architectures).
+7. **2026 expansion (`iteration-2`):** Long-context multilingual encoders (no 512 truncation), zero/few-shot rubric-prompted LLMs, and LoRA/QLoRA fine-tuned open-weight LLMs with a calibrated CORAL head (plus any user-specified architectures).
