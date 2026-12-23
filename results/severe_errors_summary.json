@@ -1,38 +1,38 @@
 {
-  "model_name": "late_fusion_xlmr_coral__rubert_coral",
+  "model_name": "late_fusion_xlmr_coral_cal__rubert_coral_cal",
   "n_essays": 1092,
-  "exact_match_pct": 49.36,
-  "within_1_level_pct": 93.68,
+  "exact_match_pct": 50.46,
+  "within_1_level_pct": 95.24,
   "abs_error_histogram": {
-    "0": 539,
-    "1": 484,
-    "2": 65,
-    "3": 3,
+    "0": 551,
+    "1": 489,
+    "2": 50,
+    "3": 1,
     "4": 1
   },
   "severe_threshold": 2,
-  "n_severe_errors": 69,
-  "n_catastrophic_ge3": 4,
-  "severe_over_predictions": 48,
-  "severe_under_predictions": 21,
-  "severe_among_stubs": 1,
+  "n_severe_errors": 52,
+  "n_catastrophic_ge3": 2,
+  "severe_over_predictions": 29,
+  "severe_under_predictions": 23,
+  "severe_among_stubs": 2,
   "severe_by_true_label": {
-    "0": 6,
-    "1": 1,
+    "0": 4,
+    "1": 2,
     "2": 3,
-    "3": 31,
-    "4": 12,
-    "5": 13,
-    "6": 3
+    "3": 18,
+    "4": 7,
+    "5": 14,
+    "6": 4
   },
   "severe_by_prompt": {
-    "Post_Prompt1": 15,
-    "Post_Prompt2": 9,
-    "Post_Prompt3": 9,
+    "Post_Prompt1": 13,
+    "Post_Prompt2": 6,
+    "Post_Prompt3": 4,
     "Post_Prompt4": 1,
-    "Pre_Prompt0": 3,
-    "Pre_Prompt1": 11,
-    "Pre_Prompt2": 9,
-    "Pre_Prompt3": 12
+    "Pre_Prompt0": 2,
+    "Pre_Prompt1": 9,
+    "Pre_Prompt2": 6,
+    "Pre_Prompt3": 11
   }
 }
